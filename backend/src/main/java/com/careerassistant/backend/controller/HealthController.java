@@ -1,7 +1,7 @@
 
 package com.careerassistant.backend.controller;
 
-import com.careerassistant.backend.dto.ApiResponse;
+import com.careerassistant.backend.dto.dtoResponse.ApiResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

@@ -1,4 +1,4 @@
-package com.careerassistant.backend.dto;
+package com.careerassistant.backend.dto.dtoResponse;
 
 public class ApiResponse<T> {
 
