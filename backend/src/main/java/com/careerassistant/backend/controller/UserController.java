@@ -1,16 +1,16 @@
 package com.careerassistant.backend.controller;
 
+import com.careerassistant.backend.dto.dtoRequest.LoginRequest;
 import com.careerassistant.backend.dto.dtoRequest.RegisterRequest;
 import com.careerassistant.backend.dto.dtoResponse.ApiResponse;
+import com.careerassistant.backend.dto.dtoResponse.LoginResponse;
 import com.careerassistant.backend.dto.dtoResponse.UserResponse;
 import com.careerassistant.backend.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -36,4 +36,38 @@ public class UserController {
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
+
+
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<LoginResponse>> loginUser(
+            @Valid @RequestBody LoginRequest request) {
+
+        LoginResponse loginResponse = userService.loginUser(request);
+
+        ApiResponse<LoginResponse> response = new ApiResponse<>(
+                true,
+                "User logged in successfully!",
+                loginResponse
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        UserResponse userResponse = userService.getUserByEmail(email);
+
+        ApiResponse<UserResponse> response = new ApiResponse<>(
+                true,
+                "Current user fetched successfully!",
+                userResponse
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
 }
