@@ -1,0 +1,222 @@
+<div class="resume-page">
+
+  <!-- Page Header -->
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">
+        <i class="bi bi-stars"></i>
+        AI POWERED TOOL
+      </div>
+
+      <h1>Resume Analyzer</h1>
+      <p>Discover your resume's strengths and improve your chances of getting hired.</p>
+    </div>
+
+    <div class="heading-icon">
+      <i class="bi bi-file-earmark-person"></i>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="analyzer-grid">
+
+    <!-- Upload Section -->
+    <section class="upload-card">
+      <div class="card-heading">
+        <div>
+          <h2>Upload Your Resume</h2>
+          <p>Upload your latest resume to get started with AI analysis.</p>
+        </div>
+
+        <span class="step-badge">STEP 01</span>
+      </div>
+
+      <div
+        class="upload-zone"
+        [class.dragging]="isDragging"
+        [class.has-file]="selectedFile"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+      >
+        <input
+          #fileInput
+          type="file"
+          accept=".pdf,.doc,.docx"
+          hidden
+          (change)="onFileSelected($event)"
+        />
+
+        @if (!selectedFile) {
+          <div class="upload-content">
+            <div class="upload-icon">
+              <i class="bi bi-cloud-arrow-up"></i>
+            </div>
+
+            <h3>Drag & Drop Your Resume</h3>
+            <p>or click below to browse files from your device</p>
+
+            <button
+              type="button"
+              class="btn-upload"
+              (click)="fileInput.click()"
+            >
+              <i class="bi bi-folder2-open"></i>
+              Browse Files
+            </button>
+
+            <div class="file-requirements">
+              <span><i class="bi bi-file-earmark-pdf"></i> PDF</span>
+              <span><i class="bi bi-file-earmark-word"></i> DOC / DOCX</span>
+              <span><i class="bi bi-hdd"></i> Max 10 MB</span>
+            </div>
+          </div>
+        } @else {
+          <div class="selected-file">
+            <div class="file-icon">
+              <i class="bi bi-file-earmark-pdf"></i>
+            </div>
+
+            <div class="file-details">
+              <h3>{{ selectedFile.name }}</h3>
+              <p>{{ formatFileSize(selectedFile.size) }} · Ready to analyze</p>
+            </div>
+
+            <button
+              type="button"
+              class="remove-file"
+              title="Remove file"
+              (click)="removeFile(fileInput)"
+            >
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <div class="message error-message">
+          <i class="bi bi-exclamation-circle"></i>
+          {{ errorMessage }}
+        </div>
+      }
+
+      @if (statusMessage) {
+        <div class="message success-message">
+          <i class="bi bi-check-circle"></i>
+          {{ statusMessage }}
+        </div>
+      }
+
+      <div class="upload-footer">
+        <div class="privacy-note">
+          <i class="bi bi-shield-lock"></i>
+          Your resume is handled securely.
+        </div>
+
+        <button
+          type="button"
+          class="btn-analyze"
+          [disabled]="!selectedFile"
+          (click)="analyzeResume()"
+        >
+          Analyze Resume
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- Information Section -->
+    <aside class="info-card">
+      <div class="info-icon">
+        <i class="bi bi-stars"></i>
+      </div>
+
+      <h2>What You'll Get</h2>
+      <p class="info-description">
+        Our AI-powered analyzer will help you understand how strong your
+        resume is and where you can improve.
+      </p>
+
+      <div class="benefit-list">
+        <div class="benefit-item">
+          <div class="benefit-icon purple">
+            <i class="bi bi-speedometer2"></i>
+          </div>
+          <div>
+            <h3>Resume Score</h3>
+            <p>Understand your overall resume quality.</p>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <div class="benefit-icon blue">
+            <i class="bi bi-lightbulb"></i>
+          </div>
+          <div>
+            <h3>Skill Identification</h3>
+            <p>Discover technical and soft skills.</p>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <div class="benefit-icon orange">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <div>
+            <h3>Improvement Suggestions</h3>
+            <p>Find gaps and get actionable recommendations.</p>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <div class="benefit-icon green">
+            <i class="bi bi-check2-circle"></i>
+          </div>
+          <div>
+            <h3>ATS Compatibility</h3>
+            <p>Check how well your resume suits ATS systems.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- How It Works -->
+  <section class="how-it-works">
+    <div class="section-heading">
+      <h2>How It Works</h2>
+      <p>Three simple steps to improve your resume.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">01</div>
+        <div class="step-icon">
+          <i class="bi bi-cloud-upload"></i>
+        </div>
+        <h3>Upload Resume</h3>
+        <p>Choose your resume in PDF, DOC or DOCX format.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">02</div>
+        <div class="step-icon">
+          <i class="bi bi-cpu"></i>
+        </div>
+        <h3>AI Analysis</h3>
+        <p>AI reviews your skills, experience and resume structure.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">03</div>
+        <div class="step-icon">
+          <i class="bi bi-clipboard-data"></i>
+        </div>
+        <h3>Get Results</h3>
+        <p>Review your score and personalized improvement suggestions.</p>
+      </div>
+    </div>
+  </section>
+
+</div>

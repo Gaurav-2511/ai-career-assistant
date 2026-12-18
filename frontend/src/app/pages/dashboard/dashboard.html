@@ -1,0 +1,230 @@
+<div class="dashboard-container">
+  <!-- Welcome Section -->
+  <section class="welcome-section">
+    <div class="welcome-content">
+      <span class="welcome-tag">
+        <i class="bi bi-stars"></i>
+        YOUR CAREER AT A GLANCE
+      </span>
+
+      <h1>Welcome back, Gaurav! 👋</h1>
+
+      <p>Keep moving forward. Your next career opportunity starts here.</p>
+    </div>
+
+    <div class="welcome-decoration">
+      <div class="decoration-icon">
+        <i class="bi bi-rocket-takeoff"></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- Statistics -->
+  <section class="stats-grid">
+    @for (stat of stats; track stat.title) {
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" [ngClass]="stat.color">
+            <i class="bi" [ngClass]="stat.icon"></i>
+          </div>
+
+          <span class="stat-change">
+            <i class="bi bi-arrow-up-right"></i>
+            {{ stat.change }}
+          </span>
+        </div>
+
+        <div class="stat-info">
+          <h2>{{ stat.value }}</h2>
+          <h6>{{ stat.title }}</h6>
+          <p>{{ stat.description }}</p>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Main Dashboard Grid -->
+  <section class="dashboard-grid">
+    <!-- Resume Score -->
+    <div class="dashboard-card resume-card">
+      <div class="section-heading">
+        <div>
+          <h3>Resume Overview</h3>
+          <p>Your latest resume performance</p>
+        </div>
+
+        <span class="heading-icon">
+          <i class="bi bi-file-earmark-text"></i>
+        </span>
+      </div>
+
+      <div class="resume-score-content">
+        <div class="score-circle">
+          <div class="score-inner">
+            <strong>85%</strong>
+            <span>Overall Score</span>
+          </div>
+        </div>
+
+        <div class="score-details">
+          <span class="score-status">
+            <i class="bi bi-check-circle-fill"></i>
+            Good Performance
+          </span>
+
+          <h4>Great Progress!</h4>
+
+          <p>
+            Your resume is performing well. A few improvements can help you achieve an even better
+            ATS score.
+          </p>
+
+          <button class="text-action">
+            View Analysis
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills Overview -->
+    <div class="dashboard-card skills-card">
+      <div class="section-heading">
+        <div>
+          <h3>Top Skills</h3>
+          <p>Your technical skill overview</p>
+        </div>
+
+        <span class="heading-icon">
+          <i class="bi bi-lightning-charge"></i>
+        </span>
+      </div>
+
+      <div class="skills-list">
+        @for (skill of skills; track skill.name) {
+          <div class="skill-item">
+            <div class="skill-info">
+              <span>{{ skill.name }}</span>
+              <strong>{{ skill.percentage }}%</strong>
+            </div>
+
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                [ngClass]="skill.color"
+                [style.width.%]="skill.percentage"
+              ></div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <button class="text-action">
+        View All Skills
+        <i class="bi bi-arrow-right"></i>
+      </button>
+    </div>
+  </section>
+
+  <!-- Bottom Dashboard Grid -->
+  <section class="dashboard-grid bottom-grid">
+    <!-- Recent Activities -->
+    <div class="dashboard-card activity-card">
+      <div class="section-heading">
+        <div>
+          <h3>Recent Activity</h3>
+          <p>Stay updated with your progress</p>
+        </div>
+
+        <button class="view-all-btn">View All</button>
+      </div>
+
+      <div class="activity-list">
+        @for (activity of activities; track activity.title) {
+          <div class="activity-item">
+            <div class="activity-icon" [ngClass]="activity.color">
+              <i class="bi" [ngClass]="activity.icon"></i>
+            </div>
+
+            <div class="activity-info">
+              <h6>{{ activity.title }}</h6>
+              <p>{{ activity.description }}</p>
+            </div>
+
+            <span class="activity-time">
+              {{ activity.time }}
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Career Progress -->
+    <div class="dashboard-card progress-card">
+      <div class="section-heading">
+        <div>
+          <h3>Career Progress</h3>
+          <p>Your career development journey</p>
+        </div>
+
+        <span class="heading-icon">
+          <i class="bi bi-trophy"></i>
+        </span>
+      </div>
+
+      <div class="career-progress">
+        <div class="career-progress-icon">
+          <i class="bi bi-rocket-takeoff"></i>
+        </div>
+
+        <h2>75%</h2>
+        <h5>Profile Completion</h5>
+
+        <p>You're making excellent progress! Complete your profile to unlock more opportunities.</p>
+
+        <div class="progress-track">
+          <div class="progress-fill purple" style="width: 75%"></div>
+        </div>
+
+        <button class="complete-profile-btn">
+          Complete Profile
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Tools -->
+  <section class="ai-tools-section">
+    <div class="section-heading">
+      <div>
+        <h3>Explore AI Tools</h3>
+        <p>Powerful AI tools to accelerate your career</p>
+      </div>
+
+      <span class="ai-powered">
+        <i class="bi bi-stars"></i>
+        AI POWERED
+      </span>
+    </div>
+
+    <div class="tools-grid">
+      @for (tool of aiTools; track tool.title) {
+        <div class="tool-card">
+          <div class="tool-icon" [ngClass]="tool.color">
+            <i class="bi" [ngClass]="tool.icon"></i>
+          </div>
+
+          <h5>{{ tool.title }}</h5>
+
+          <p>{{ tool.description }}</p>
+
+          <button class="tool-action">
+            {{ tool.label }}
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+</div>

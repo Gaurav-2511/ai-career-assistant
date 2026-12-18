@@ -1,0 +1,164 @@
+<div class="cosmic-dashboard">
+  <!-- Mobile Overlay -->
+  <div class="sidebar-overlay" [class.show]="isSidebarOpen" (click)="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.sidebar-open]="isSidebarOpen">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i class="bi bi-stars"></i>
+      </div>
+      <div>
+        <h4>Career<span>AI</span></h4>
+        <small>Your Career Companion</small>
+      </div>
+      <button class="close-sidebar" (click)="closeSidebar()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-menu">
+      <p class="menu-heading">MAIN MENU</p>
+
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeSidebar()"
+        class="menu-link"
+      >
+        <i class="bi bi-grid"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <p class="menu-heading">AI TOOLS</p>
+
+      <a
+        routerLink="/resume-analyzer"
+        routerLinkActive="active"
+        (click)="closeSidebar()"
+        class="menu-link"
+      >
+        <i class="bi bi-file-earmark-person"></i>
+        <span>Resume Analyzer</span>
+      </a>
+
+      <a
+        routerLink="/job-match"
+        routerLinkActive="active"
+        (click)="closeSidebar()"
+        class="menu-link"
+      >
+        <i class="bi bi-briefcase"></i>
+        <span>Job Match</span>
+      </a>
+
+      <a
+        routerLink="/skill-gap"
+        routerLinkActive="active"
+        (click)="closeSidebar()"
+        class="menu-link"
+      >
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Skill Gap Analyzer</span>
+      </a>
+
+      <a
+        routerLink="/interview-prep"
+        routerLinkActive="active"
+        (click)="closeSidebar()"
+        class="menu-link"
+      >
+        <i class="bi bi-chat-square-text"></i>
+        <span>Interview Prep</span>
+      </a>
+
+      <a
+        routerLink="/career-chatbot"
+        routerLinkActive="active"
+        (click)="closeSidebar()"
+        class="menu-link"
+      >
+        <i class="bi bi-robot"></i>
+        <span>Career Chatbot</span>
+      </a>
+
+      <p class="menu-heading">ACCOUNT</p>
+
+      <a routerLink="/profile" routerLinkActive="active" (click)="closeSidebar()" class="menu-link">
+        <i class="bi bi-person-circle"></i>
+        <span>My Profile</span>
+      </a>
+
+      <a
+        routerLink="/settings"
+        routerLinkActive="active"
+        (click)="closeSidebar()"
+        class="menu-link"
+      >
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="upgrade-card">
+        <div class="upgrade-icon">
+          <i class="bi bi-stars"></i>
+        </div>
+        <h6>Grow Your Career</h6>
+        <p>Unlock your full potential with AI.</p>
+        <button class="btn-purple w-100">Explore More</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <i class="bi bi-shield-check"></i>
+        <span>AI Career Assistant v1.0</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <main class="main-area">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div class="navbar-left">
+        <button class="menu-toggle" (click)="toggleSidebar()">
+          <i class="bi bi-list"></i>
+        </button>
+
+        <div>
+          <h5>Welcome Back! 👋</h5>
+          <small>Your career journey starts here.</small>
+        </div>
+      </div>
+
+      <div class="navbar-right">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input type="text" placeholder="Search anything..." />
+          <span>Ctrl + K</span>
+        </div>
+
+        <button class="notification-btn" aria-label="Notifications">
+          <i class="bi bi-bell"></i>
+          <span class="notification-dot"></span>
+        </button>
+
+        <div class="user-profile">
+          <div class="avatar">G</div>
+          <div class="user-info">
+            <strong>Gaurav</strong>
+            <small>Free Plan</small>
+          </div>
+          <i class="bi bi-chevron-down"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</div>

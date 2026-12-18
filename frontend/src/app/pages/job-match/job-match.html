@@ -1,0 +1,166 @@
+<div class="job-match-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow"> <i class="bi bi-stars"></i> AI POWERED TOOL </span>
+      <h1>Job Match Analyzer</h1>
+      <p>Discover how well your resume matches your dream job.</p>
+    </div>
+
+    <div class="heading-icon">
+      <i class="bi bi-briefcase"></i>
+    </div>
+  </div>
+
+  <div class="match-grid">
+    <!-- Resume Upload -->
+    <section class="content-card">
+      <div class="card-heading">
+        <div>
+          <h2><i class="bi bi-file-earmark-person"></i> Your Resume</h2>
+          <p>Upload your resume for comparison.</p>
+        </div>
+        <span class="step-badge">STEP 01</span>
+      </div>
+
+      <div class="resume-upload">
+        <input
+          #fileInput
+          type="file"
+          accept=".pdf,.doc,.docx"
+          hidden
+          (change)="onFileSelected($event)"
+        />
+
+        @if (!selectedFile) {
+          <div class="upload-placeholder">
+            <i class="bi bi-cloud-arrow-up"></i>
+            <h3>Upload Your Resume</h3>
+            <p>PDF, DOC or DOCX · Maximum 10 MB</p>
+
+            <button type="button" class="btn-outline-purple" (click)="fileInput.click()">
+              <i class="bi bi-folder2-open"></i>
+              Browse Resume
+            </button>
+          </div>
+        } @else {
+          <div class="selected-file">
+            <div class="file-icon">
+              <i class="bi bi-file-earmark-pdf"></i>
+            </div>
+
+            <div class="file-details">
+              <h3>{{ selectedFile.name }}</h3>
+              <p>{{ formatFileSize(selectedFile.size) }} · Uploaded</p>
+            </div>
+
+            <button
+              type="button"
+              class="remove-btn"
+              (click)="removeFile(fileInput)"
+              title="Remove file"
+            >
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Job Description -->
+    <section class="content-card">
+      <div class="card-heading">
+        <div>
+          <h2><i class="bi bi-card-text"></i> Job Description</h2>
+          <p>Paste the job description you want to apply for.</p>
+        </div>
+        <span class="step-badge">STEP 02</span>
+      </div>
+
+      <textarea
+        class="job-description"
+        placeholder="Paste the complete job description here...
+
+Example:
+We are looking for a Java Full Stack Developer with experience in Java, Spring Boot, Angular, REST APIs and MySQL..."
+        [value]="jobDescription"
+        (input)="jobDescription = $any($event.target).value"
+      ></textarea>
+
+      <div class="textarea-footer">
+        <span><i class="bi bi-info-circle"></i> Include skills and requirements.</span>
+        <span>{{ jobDescription.length }} characters</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Error / Success -->
+  @if (errorMessage) {
+    <div class="message error-message">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (statusMessage) {
+    <div class="message success-message">
+      <i class="bi bi-check-circle"></i>
+      {{ statusMessage }}
+    </div>
+  }
+
+  <!-- Analyze Button -->
+  <div class="analyze-section">
+    <div>
+      <h3>Ready to discover your job compatibility?</h3>
+      <p>Upload your resume and add a job description to get started.</p>
+    </div>
+
+    <button type="button" class="btn-analyze" (click)="analyzeJobMatch()">
+      <i class="bi bi-stars"></i>
+      Analyze Job Match
+      <i class="bi bi-arrow-right"></i>
+    </button>
+  </div>
+
+  <!-- Future Results Preview -->
+  <section class="results-preview">
+    <div class="section-heading">
+      <h2>What You'll Discover</h2>
+      <p>Your AI-powered job compatibility report.</p>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="result-icon purple">
+          <i class="bi bi-speedometer2"></i>
+        </div>
+        <h3>Match Percentage</h3>
+        <p>Understand how closely your resume matches the job.</p>
+      </div>
+
+      <div class="result-card">
+        <div class="result-icon green">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <h3>Matching Skills</h3>
+        <p>Discover the skills you already have for this role.</p>
+      </div>
+
+      <div class="result-card">
+        <div class="result-icon orange">
+          <i class="bi bi-exclamation-circle"></i>
+        </div>
+        <h3>Missing Skills</h3>
+        <p>Identify skills and qualifications you need to develop.</p>
+      </div>
+
+      <div class="result-card">
+        <div class="result-icon blue">
+          <i class="bi bi-lightbulb"></i>
+        </div>
+        <h3>AI Suggestions</h3>
+        <p>Get recommendations to improve your job compatibility.</p>
+      </div>
+    </div>
+  </section>
+</div>

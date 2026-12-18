@@ -1,0 +1,108 @@
+<div class="chatbot-page">
+  <div class="page-heading">
+    <div>
+      <span class="page-label"> <i class="bi bi-stars"></i> AI CAREER ASSISTANT </span>
+      <h2>Career Chatbot</h2>
+      <p>Your personal AI assistant for career guidance and growth.</p>
+    </div>
+
+    <button class="btn clear-btn" (click)="clearChat()">
+      <i class="bi bi-trash3"></i> Clear Chat
+    </button>
+  </div>
+
+  <div class="chat-card">
+    <div class="chat-header">
+      <div class="bot-avatar">
+        <i class="bi bi-robot"></i>
+      </div>
+
+      <div class="bot-info">
+        <h6>Career Assistant</h6>
+        <span>
+          <span class="online-dot"></span>
+          Ready to help
+        </span>
+      </div>
+
+      <div class="ai-badge"><i class="bi bi-stars"></i> AI Assistant</div>
+    </div>
+
+    <div class="chat-messages" #chatMessages>
+      @for (message of messages; track $index) {
+        <div class="message-row" [class.user-row]="message.role === 'user'">
+          @if (message.role === 'assistant') {
+            <div class="message-avatar bot-message-avatar">
+              <i class="bi bi-robot"></i>
+            </div>
+          }
+
+          <div class="message-content">
+            <div class="message-bubble" [class.user-bubble]="message.role === 'user'">
+              {{ message.content }}
+            </div>
+
+            <span class="message-time">
+              {{ message.time | date: 'shortTime' }}
+            </span>
+          </div>
+
+          @if (message.role === 'user') {
+            <div class="message-avatar user-message-avatar">
+              <i class="bi bi-person"></i>
+            </div>
+          }
+        </div>
+      }
+
+      @if (isLoading) {
+        <div class="message-row">
+          <div class="message-avatar bot-message-avatar">
+            <i class="bi bi-robot"></i>
+          </div>
+          <div class="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="suggestions-section">
+      <p>Try asking:</p>
+
+      <div class="suggestion-list">
+        @for (question of suggestedQuestions; track question) {
+          <button class="suggestion-chip" (click)="askSuggestion(question)" [disabled]="isLoading">
+            <i class="bi bi-stars"></i>
+            {{ question }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <form (ngSubmit)="sendMessage()" class="chat-form">
+        <input
+          type="text"
+          name="userMessage"
+          class="form-control"
+          placeholder="Ask anything about your career..."
+          [(ngModel)]="userMessage"
+          [disabled]="isLoading"
+          autocomplete="off"
+        />
+
+        <button type="submit" class="send-btn" [disabled]="!userMessage.trim() || isLoading">
+          <i class="bi bi-send-fill"></i>
+        </button>
+      </form>
+
+      <p class="input-note">
+        <i class="bi bi-info-circle"></i>
+        AI responses will be connected in the backend integration phase.
+      </p>
+    </div>
+  </div>
+</div>
