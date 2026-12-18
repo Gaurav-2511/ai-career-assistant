@@ -1,6 +1,7 @@
 
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -15,6 +16,9 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 })
 export class DashboardLayout {
 
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   isSidebarOpen = false;
 
   toggleSidebar(): void {
@@ -23,5 +27,11 @@ export class DashboardLayout {
 
   closeSidebar(): void {
     this.isSidebarOpen = false;
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.closeSidebar();
+    this.router.navigate(['/login']);
   }
 }

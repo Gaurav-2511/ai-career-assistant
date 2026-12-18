@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 import { DashboardLayout } from './layout/dashboard-layout/dashboard-layout';
+import { authGuard } from './core/guards/auth-guard';
 
 export const routes: Routes = [
   {
     path: '',
+    canActivate: [authGuard],
     component: DashboardLayout,
     children: [
       {
@@ -54,6 +56,20 @@ export const routes: Routes = [
           )
       }
     ]
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./pages/auth/login/login').then(
+        (m) => m.Login
+      )
+  },
+  {
+    path: 'register',
+    loadComponent: () =>
+      import('./pages/auth/register/register').then(
+        (m) => m.Register
+      )
   },
   {
     path: '**',

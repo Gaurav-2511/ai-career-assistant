@@ -1,0 +1,90 @@
+<div class="auth-page">
+  <div class="auth-container">
+    <div class="brand-section">
+      <div class="brand-logo">
+        <i class="bi bi-stars"></i>
+      </div>
+      <h2>AI Career Assistant</h2>
+      <p>Your journey to career success starts here.</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-heading">
+        <h1>Welcome Back!</h1>
+        <p>Sign in to continue your career journey.</p>
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-circle me-2"></i>
+          {{ errorMessage }}
+        </div>
+      }
+
+      <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-wrapper">
+            <i class="bi bi-envelope"></i>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="Enter your email"
+              [(ngModel)]="email"
+              required
+              email
+              #emailInput="ngModel"
+              [class.invalid]="emailInput.invalid && emailInput.touched"
+            />
+          </div>
+          @if (emailInput.invalid && emailInput.touched) {
+            <small class="error-text">Enter a valid email address.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrapper">
+            <i class="bi bi-lock"></i>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              name="password"
+              placeholder="Enter your password"
+              [(ngModel)]="password"
+              required
+              #passwordInput="ngModel"
+              [class.invalid]="passwordInput.invalid && passwordInput.touched"
+            />
+            <button type="button" class="password-toggle" (click)="showPassword = !showPassword">
+              <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+          @if (passwordInput.invalid && passwordInput.touched) {
+            <small class="error-text">Password is required.</small>
+          }
+        </div>
+
+        <button type="submit" class="btn-login" [disabled]="loginForm.invalid || isLoading">
+          @if (isLoading) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Signing In...
+          } @else {
+            Sign In <i class="bi bi-arrow-right ms-2"></i>
+          }
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account?
+        <a routerLink="/register">Create Account</a>
+      </div>
+    </div>
+
+    <p class="bottom-text">
+      <i class="bi bi-shield-check me-1"></i>
+      Your career data is safe and secure.
+    </p>
+  </div>
+</div>
