@@ -54,7 +54,12 @@ export const routes: Routes = [
           import('./pages/career-chatbot/career-chatbot').then(
             (m) => m.CareerChatbot
           )
-      }
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./pages/profile/profile').then((m) => m.Profile)
+      },
     ]
   },
   {

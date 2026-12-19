@@ -1,0 +1,86 @@
+<div class="profile-page">
+  <div class="page-heading">
+    <div>
+      <h2>My Profile</h2>
+      <p>Manage and view your personal account information.</p>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-card">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p>Loading your profile...</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-circle me-2"></i>
+      {{ errorMessage() }}
+      <button class="btn btn-sm btn-outline-danger ms-3" (click)="loadProfile()">Retry</button>
+    </div>
+  }
+
+  @if (user(); as profile) {
+    <div class="profile-card">
+      <div class="profile-banner">
+        <div class="profile-avatar">
+          {{ profile.name.charAt(0).toUpperCase() }}
+        </div>
+        <div class="profile-heading">
+          <h3>{{ profile.name }}</h3>
+          <span class="account-badge">
+            <i class="bi bi-patch-check-fill"></i>
+            Registered User
+          </span>
+        </div>
+      </div>
+
+      <div class="profile-details">
+        <h5>Personal Information</h5>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-icon">
+              <i class="bi bi-person"></i>
+            </div>
+            <div>
+              <small>Full Name</small>
+              <strong>{{ profile.name }}</strong>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-icon">
+              <i class="bi bi-envelope"></i>
+            </div>
+            <div>
+              <small>Email Address</small>
+              <strong>{{ profile.email }}</strong>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-icon">
+              <i class="bi bi-calendar-check"></i>
+            </div>
+            <div>
+              <small>Member Since</small>
+              <strong>{{ profile.createdAt | date: 'dd MMM yyyy' }}</strong>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-icon">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div>
+              <small>Account Status</small>
+              <strong class="text-success">Active</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

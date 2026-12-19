@@ -146,13 +146,18 @@
         </button>
 
         <div class="user-profile">
-          <div class="avatar">G</div>
+          <div class="avatar">
+            {{ currentUser()?.name?.charAt(0)?.toUpperCase() || 'U' }}
+          </div>
+
           <div class="user-info">
-            <strong>Gaurav</strong>
+            <strong>{{ currentUser()?.name?.charAt(0)?.toUpperCase() || 'U' }}</strong>
             <small>Free Plan</small>
           </div>
+
           <i class="bi bi-chevron-down"></i>
         </div>
+
         <button class="btn btn-outline-danger" type="button" (click)="logout()" title="Logout">
           <i class="bi bi-box-arrow-right"></i>
           <span>Logout</span>
