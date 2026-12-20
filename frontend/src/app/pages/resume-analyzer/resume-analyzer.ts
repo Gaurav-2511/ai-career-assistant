@@ -1,4 +1,8 @@
-import { Component } from '@angular/core';
+
+import { Component, inject, signal } from '@angular/core';
+
+import { ResumeService } from '../../core/services/resume.service';
+import { ResumeUploadResponse } from '../../core/models/resume.models';
 
 @Component({
   selector: 'app-resume-analyzer',
@@ -8,12 +12,19 @@ import { Component } from '@angular/core';
   styleUrl: './resume-analyzer.scss',
 })
 export class ResumeAnalyzer {
+
+  private resumeService = inject(ResumeService);
+
   selectedFile: File | null = null;
   isDragging = false;
-  errorMessage = '';
-  statusMessage = '';
 
-  private readonly maxFileSize = 10 * 1024 * 1024;
+  // Angular Signals
+  isLoading = signal(false);
+  errorMessage = signal('');
+  statusMessage = signal('');
+  resumeData = signal<ResumeUploadResponse | null>(null);
+
+  private readonly maxFileSize = 5 * 1024 * 1024;
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -46,27 +57,28 @@ export class ResumeAnalyzer {
   }
 
   private validateAndSetFile(file: File): void {
-    this.errorMessage = '';
-    this.statusMessage = '';
+    this.errorMessage.set('');
+    this.statusMessage.set('');
+    this.resumeData.set(null);
 
     const extension = file.name.split('.').pop()?.toLowerCase();
-    const allowedExtensions = ['pdf', 'doc', 'docx'];
+    const allowedExtensions = ['pdf', 'docx'];
 
     if (!extension || !allowedExtensions.includes(extension)) {
       this.selectedFile = null;
-      this.errorMessage = 'Please upload a PDF, DOC or DOCX file.';
+      this.errorMessage.set('Only PDF and DOCX files are allowed.');
       return;
     }
 
     if (file.size > this.maxFileSize) {
       this.selectedFile = null;
-      this.errorMessage = 'File size must be less than 10 MB.';
+      this.errorMessage.set('File size must not exceed 5 MB.');
       return;
     }
 
     if (file.size === 0) {
       this.selectedFile = null;
-      this.errorMessage = 'The selected file is empty.';
+      this.errorMessage.set('The selected file is empty.');
       return;
     }
 
@@ -75,8 +87,9 @@ export class ResumeAnalyzer {
 
   removeFile(input: HTMLInputElement): void {
     this.selectedFile = null;
-    this.errorMessage = '';
-    this.statusMessage = '';
+    this.errorMessage.set('');
+    this.statusMessage.set('');
+    this.resumeData.set(null);
     input.value = '';
   }
 
@@ -89,11 +102,39 @@ export class ResumeAnalyzer {
   }
 
   analyzeResume(): void {
-    if (!this.selectedFile) {
+
+    if (!this.selectedFile || this.isLoading()) {
       return;
     }
 
-    this.statusMessage =
-      'Your resume is ready. AI analysis will be connected in the next integration step.';
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.statusMessage.set('');
+    this.resumeData.set(null);
+
+    this.resumeService.uploadResume(this.selectedFile).subscribe({
+
+      next: (response) => {
+
+        this.isLoading.set(false);
+
+        if (response.success) {
+          this.resumeData.set(response.data);
+          this.statusMessage.set(response.message);
+        } else {
+          this.errorMessage.set(response.message);
+        }
+      },
+
+      error: (error) => {
+
+        this.isLoading.set(false);
+
+        this.errorMessage.set(
+          error.error?.message ||
+          'Unable to upload resume. Please try again.'
+        );
+      }
+    });
   }
 }

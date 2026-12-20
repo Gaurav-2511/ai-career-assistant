@@ -1,5 +1,4 @@
 <div class="resume-page">
-
   <!-- Page Header -->
   <div class="page-heading">
     <div>
@@ -19,7 +18,6 @@
 
   <!-- Main Content -->
   <div class="analyzer-grid">
-
     <!-- Upload Section -->
     <section class="upload-card">
       <div class="card-heading">
@@ -31,10 +29,12 @@
         <span class="step-badge">STEP 01</span>
       </div>
 
+      <!-- Upload Zone -->
       <div
         class="upload-zone"
         [class.dragging]="isDragging"
         [class.has-file]="selectedFile"
+        [class.uploading]="isLoading()"
         (dragover)="onDragOver($event)"
         (dragleave)="onDragLeave($event)"
         (drop)="onDrop($event)"
@@ -42,7 +42,7 @@
         <input
           #fileInput
           type="file"
-          accept=".pdf,.doc,.docx"
+          accept=".pdf,.docx"
           hidden
           (change)="onFileSelected($event)"
         />
@@ -59,6 +59,7 @@
             <button
               type="button"
               class="btn-upload"
+              [disabled]="isLoading()"
               (click)="fileInput.click()"
             >
               <i class="bi bi-folder2-open"></i>
@@ -67,25 +68,26 @@
 
             <div class="file-requirements">
               <span><i class="bi bi-file-earmark-pdf"></i> PDF</span>
-              <span><i class="bi bi-file-earmark-word"></i> DOC / DOCX</span>
-              <span><i class="bi bi-hdd"></i> Max 10 MB</span>
+              <span><i class="bi bi-file-earmark-word"></i> DOCX</span>
+              <span><i class="bi bi-hdd"></i> Max 5 MB</span>
             </div>
           </div>
         } @else {
           <div class="selected-file">
             <div class="file-icon">
-              <i class="bi bi-file-earmark-pdf"></i>
+              <i class="bi bi-file-earmark-check"></i>
             </div>
 
             <div class="file-details">
               <h3>{{ selectedFile.name }}</h3>
-              <p>{{ formatFileSize(selectedFile.size) }} · Ready to analyze</p>
+              <p>{{ formatFileSize(selectedFile.size) }} · Ready to upload</p>
             </div>
 
             <button
               type="button"
               class="remove-file"
               title="Remove file"
+              [disabled]="isLoading()"
               (click)="removeFile(fileInput)"
             >
               <i class="bi bi-trash3"></i>
@@ -94,20 +96,23 @@
         }
       </div>
 
-      @if (errorMessage) {
-        <div class="message error-message">
+      <!-- Error Message -->
+      @if (errorMessage(); as error) {
+        <div class="message error-message" role="alert">
           <i class="bi bi-exclamation-circle"></i>
-          {{ errorMessage }}
+          {{ error }}
         </div>
       }
 
-      @if (statusMessage) {
-        <div class="message success-message">
+      <!-- Success Message -->
+      @if (statusMessage(); as status) {
+        <div class="message success-message" role="status">
           <i class="bi bi-check-circle"></i>
-          {{ statusMessage }}
+          {{ status }}
         </div>
       }
 
+      <!-- Upload Footer -->
       <div class="upload-footer">
         <div class="privacy-note">
           <i class="bi bi-shield-lock"></i>
@@ -117,11 +122,16 @@
         <button
           type="button"
           class="btn-analyze"
-          [disabled]="!selectedFile"
+          [disabled]="!selectedFile || isLoading()"
           (click)="analyzeResume()"
         >
-          Analyze Resume
-          <i class="bi bi-arrow-right"></i>
+          @if (isLoading()) {
+            <span class="spinner-border spinner-border-sm" role="status"></span>
+            Uploading...
+          } @else {
+            Upload Resume
+            <i class="bi bi-arrow-right"></i>
+          }
         </button>
       </div>
     </section>
@@ -133,9 +143,10 @@
       </div>
 
       <h2>What You'll Get</h2>
+
       <p class="info-description">
-        Our AI-powered analyzer will help you understand how strong your
-        resume is and where you can improve.
+        Our AI-powered analyzer will help you understand how strong your resume is and where you can
+        improve.
       </p>
 
       <div class="benefit-list">
@@ -182,6 +193,57 @@
     </aside>
   </div>
 
+  <!-- Extracted Resume Text -->
+  @if (resumeData(); as resume) {
+    <section class="result-card">
+      <div class="result-heading">
+        <div>
+          <div class="result-eyebrow">
+            <i class="bi bi-check-circle-fill"></i>
+            UPLOAD COMPLETED
+          </div>
+
+          <h2>Resume Text Extracted Successfully</h2>
+          <p>Your resume has been received and processed by the backend.</p>
+        </div>
+
+        <div class="result-icon">
+          <i class="bi bi-file-earmark-text"></i>
+        </div>
+      </div>
+
+      <div class="result-metadata">
+        <div class="metadata-item">
+          <span>File Name</span>
+          <strong>{{ resume.fileName }}</strong>
+        </div>
+
+        <div class="metadata-item">
+          <span>File Size</span>
+          <strong>{{ formatFileSize(resume.fileSize) }}</strong>
+        </div>
+
+        <div class="metadata-item">
+          <span>Content Type</span>
+          <strong>{{ resume.contentType }}</strong>
+        </div>
+      </div>
+
+      <div class="extracted-text-section">
+        <div class="extracted-text-heading">
+          <h3>
+            <i class="bi bi-file-text"></i>
+            Extracted Resume Content
+          </h3>
+
+          <span>Preprocessed Text</span>
+        </div>
+
+        <pre class="extracted-text">{{ resume.extractedText }}</pre>
+      </div>
+    </section>
+  }
+
   <!-- How It Works -->
   <section class="how-it-works">
     <div class="section-heading">
@@ -196,7 +258,7 @@
           <i class="bi bi-cloud-upload"></i>
         </div>
         <h3>Upload Resume</h3>
-        <p>Choose your resume in PDF, DOC or DOCX format.</p>
+        <p>Choose your resume in PDF or DOCX format.</p>
       </div>
 
       <div class="step-card">
@@ -218,5 +280,4 @@
       </div>
     </div>
   </section>
-
 </div>

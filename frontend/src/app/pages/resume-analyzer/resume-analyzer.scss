@@ -65,14 +65,16 @@
 
 .upload-card,
 .info-card,
-.how-it-works {
+.how-it-works,
+.result-card {
   background: #fff;
   border: 1px solid var(--border-color);
   border-radius: 18px;
   box-shadow: var(--shadow-sm);
 }
 
-.upload-card {
+.upload-card,
+.info-card {
   padding: 27px;
 }
 
@@ -129,6 +131,11 @@
     border-style: solid;
     border-color: #c9b8fa;
     background: #fcfbff;
+  }
+
+  &.uploading {
+    opacity: 0.8;
+    pointer-events: none;
   }
 }
 
@@ -219,8 +226,8 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: #fff0f0;
-  color: #e34b4b;
+  background: #eaf8f0;
+  color: #239b68;
   font-size: 25px;
 }
 
@@ -252,8 +259,13 @@
   color: #e34b4b;
   transition: 0.2s;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: #ffe0e0;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }
 
@@ -301,6 +313,7 @@
 .btn-analyze {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   padding: 12px 21px;
   border: 0;
@@ -324,10 +337,6 @@
 }
 
 /* Information Card */
-.info-card {
-  padding: 27px;
-}
-
 .info-icon {
   width: 48px;
   height: 48px;
@@ -408,6 +417,132 @@
     background: #e8f8f0;
     color: #2ca879;
   }
+}
+
+/* Upload Result */
+.result-card {
+  margin-top: 24px;
+  padding: 27px;
+}
+
+.result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 23px;
+
+  h2 {
+    margin: 7px 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+}
+
+.result-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #218653;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.result-icon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #edfaf3;
+  color: #218653;
+  font-size: 25px;
+}
+
+.result-metadata {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 24px;
+}
+
+.metadata-item {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+  background: #fcfbff;
+
+  span {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+
+  strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Extracted Text */
+.extracted-text-section {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.extracted-text-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px 17px;
+  background: #f8f6ff;
+  border-bottom: 1px solid var(--border-color);
+
+  h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+
+    i {
+      margin-right: 6px;
+      color: var(--primary);
+    }
+  }
+
+  span {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 600;
+  }
+}
+
+.extracted-text {
+  max-height: 500px;
+  overflow: auto;
+  margin: 0;
+  padding: 20px;
+  background: #fff;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* How It Works */
@@ -499,10 +634,8 @@
     padding: 20px 15px;
   }
 
-  .page-heading {
-    h1 {
-      font-size: 24px;
-    }
+  .page-heading h1 {
+    font-size: 24px;
   }
 
   .heading-icon {
@@ -513,7 +646,8 @@
 
   .upload-card,
   .info-card,
-  .how-it-works {
+  .how-it-works,
+  .result-card {
     padding: 20px;
   }
 
@@ -527,15 +661,17 @@
   }
 
   .btn-analyze {
-    justify-content: center;
+    width: 100%;
+  }
+
+  .result-metadata {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 480px) {
-  .page-heading {
-    .heading-icon {
-      display: none;
-    }
+  .page-heading .heading-icon {
+    display: none;
   }
 
   .card-heading {
@@ -553,5 +689,14 @@
 
   .file-requirements {
     gap: 10px;
+  }
+
+  .result-heading {
+    align-items: flex-start;
+  }
+
+  .extracted-text-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
