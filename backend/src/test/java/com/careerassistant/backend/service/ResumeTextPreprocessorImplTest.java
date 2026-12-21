@@ -1,6 +1,7 @@
 
-package com.careerassistant.backend.service.impl;
+package com.careerassistant.backend.service;
 
+import com.careerassistant.backend.service.impl.ResumeTextPreprocessorImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
