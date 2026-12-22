@@ -127,9 +127,9 @@
         >
           @if (isLoading()) {
             <span class="spinner-border spinner-border-sm" role="status"></span>
-            Uploading...
+            AI Analyzing...
           } @else {
-            Upload Resume
+            Analyze My Resume
             <i class="bi bi-arrow-right"></i>
           }
         </button>
@@ -193,53 +193,214 @@
     </aside>
   </div>
 
-  <!-- Extracted Resume Text -->
-  @if (resumeData(); as resume) {
+  <!-- AI Analysis Results -->
+  @if (analysisData(); as analysis) {
     <section class="result-card">
+      <!-- Result Header -->
       <div class="result-heading">
         <div>
           <div class="result-eyebrow">
             <i class="bi bi-check-circle-fill"></i>
-            UPLOAD COMPLETED
+            AI ANALYSIS COMPLETED
           </div>
 
-          <h2>Resume Text Extracted Successfully</h2>
-          <p>Your resume has been received and processed by the backend.</p>
+          <h2>Your Resume Analysis</h2>
+          <p>Here is your personalized resume evaluation powered by Gemini AI.</p>
         </div>
 
         <div class="result-icon">
-          <i class="bi bi-file-earmark-text"></i>
+          <i class="bi bi-stars"></i>
         </div>
       </div>
 
-      <div class="result-metadata">
-        <div class="metadata-item">
-          <span>File Name</span>
-          <strong>{{ resume.fileName }}</strong>
+      <!-- Experience Level & Job Readiness -->
+      <div class="analysis-overview">
+        <div class="overview-item">
+          <span>Experience Level</span>
+          <strong>{{ analysis.experienceLevel }}</strong>
         </div>
 
-        <div class="metadata-item">
-          <span>File Size</span>
-          <strong>{{ formatFileSize(resume.fileSize) }}</strong>
-        </div>
-
-        <div class="metadata-item">
-          <span>Content Type</span>
-          <strong>{{ resume.contentType }}</strong>
+        <div class="overview-item">
+          <span>Job Readiness</span>
+          <strong>{{ analysis.jobReadiness }}</strong>
         </div>
       </div>
 
-      <div class="extracted-text-section">
-        <div class="extracted-text-heading">
-          <h3>
-            <i class="bi bi-file-text"></i>
-            Extracted Resume Content
-          </h3>
-
-          <span>Preprocessed Text</span>
+      <!-- Technical Skills -->
+      <div class="analysis-section">
+        <div class="analysis-section-heading">
+          <i class="bi bi-code-slash"></i>
+          <h3>Technical Skills</h3>
         </div>
 
-        <pre class="extracted-text">{{ resume.extractedText }}</pre>
+        <div class="skills-grid">
+          @if (analysis.technicalSkills.programmingLanguages.length) {
+            <div class="skill-category">
+              <h4>Programming Languages</h4>
+              <div class="skill-tags">
+                @for (skill of analysis.technicalSkills.programmingLanguages; track skill) {
+                  <span class="skill-tag">{{ skill }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          @if (analysis.technicalSkills.backendTechnologies.length) {
+            <div class="skill-category">
+              <h4>Backend Technologies</h4>
+              <div class="skill-tags">
+                @for (skill of analysis.technicalSkills.backendTechnologies; track skill) {
+                  <span class="skill-tag">{{ skill }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          @if (analysis.technicalSkills.frontendTechnologies.length) {
+            <div class="skill-category">
+              <h4>Frontend Technologies</h4>
+              <div class="skill-tags">
+                @for (skill of analysis.technicalSkills.frontendTechnologies; track skill) {
+                  <span class="skill-tag">{{ skill }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          @if (analysis.technicalSkills.databases.length) {
+            <div class="skill-category">
+              <h4>Databases</h4>
+              <div class="skill-tags">
+                @for (skill of analysis.technicalSkills.databases; track skill) {
+                  <span class="skill-tag">{{ skill }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          @if (analysis.technicalSkills.toolsAndPlatforms.length) {
+            <div class="skill-category">
+              <h4>Tools & Platforms</h4>
+              <div class="skill-tags">
+                @for (skill of analysis.technicalSkills.toolsAndPlatforms; track skill) {
+                  <span class="skill-tag">{{ skill }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          @if (analysis.technicalSkills.testingTechnologies.length) {
+            <div class="skill-category">
+              <h4>Testing Technologies</h4>
+              <div class="skill-tags">
+                @for (skill of analysis.technicalSkills.testingTechnologies; track skill) {
+                  <span class="skill-tag">{{ skill }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          @if (analysis.technicalSkills.otherRelevantSkills.length) {
+            <div class="skill-category">
+              <h4>Other Relevant Skills</h4>
+              <div class="skill-tags">
+                @for (skill of analysis.technicalSkills.otherRelevantSkills; track skill) {
+                  <span class="skill-tag">{{ skill }}</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Strengths -->
+      <div class="analysis-section">
+        <div class="analysis-section-heading">
+          <i class="bi bi-award"></i>
+          <h3>Resume Strengths</h3>
+        </div>
+
+        <ul class="analysis-list strengths-list">
+          @for (strength of analysis.strengths; track strength) {
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              {{ strength }}
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Weaknesses & Skill Gaps -->
+      <div class="analysis-section">
+        <div class="analysis-section-heading">
+          <i class="bi bi-lightbulb"></i>
+          <h3>Weaknesses & Skill Gaps</h3>
+        </div>
+
+        <ul class="analysis-list gaps-list">
+          @for (gap of analysis.weaknessesAndSkillGaps; track gap) {
+            <li>
+              <i class="bi bi-info-circle-fill"></i>
+              {{ gap }}
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Recommended Skills -->
+      <div class="analysis-section">
+        <div class="analysis-section-heading">
+          <i class="bi bi-graph-up-arrow"></i>
+          <h3>Recommended Skills</h3>
+        </div>
+
+        <div class="recommendations-list">
+          @for (skill of analysis.recommendedSkills; track skill.skillName) {
+            <div class="recommendation-item">
+              <div class="recommendation-header">
+                <h4>{{ skill.skillName }}</h4>
+
+                <span
+                  class="priority-badge"
+                  [class.high-priority]="skill.priority === 'High'"
+                  [class.medium-priority]="skill.priority === 'Medium'"
+                  [class.low-priority]="skill.priority === 'Low'"
+                >
+                  {{ skill.priority }} Priority
+                </span>
+              </div>
+
+              <p>{{ skill.reason }}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Resume Improvement Suggestions -->
+      <div class="analysis-section">
+        <div class="analysis-section-heading">
+          <i class="bi bi-pencil-square"></i>
+          <h3>Resume Improvement Suggestions</h3>
+        </div>
+
+        <ul class="analysis-list improvements-list">
+          @for (suggestion of analysis.resumeImprovementSuggestions; track suggestion) {
+            <li>
+              <i class="bi bi-arrow-up-circle-fill"></i>
+              {{ suggestion }}
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Overall Feedback -->
+      <div class="overall-feedback">
+        <div class="analysis-section-heading">
+          <i class="bi bi-chat-square-text"></i>
+          <h3>Overall AI Feedback</h3>
+        </div>
+
+        <p>{{ analysis.overallFeedback }}</p>
       </div>
     </section>
   }

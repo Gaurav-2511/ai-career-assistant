@@ -1,8 +1,7 @@
-
 import { Component, inject, signal } from '@angular/core';
 
 import { ResumeService } from '../../core/services/resume.service';
-import { ResumeUploadResponse } from '../../core/models/resume.models';
+import { ResumeAnalysisResponse } from '../../core/models/resume.models';
 
 @Component({
   selector: 'app-resume-analyzer',
@@ -22,7 +21,7 @@ export class ResumeAnalyzer {
   isLoading = signal(false);
   errorMessage = signal('');
   statusMessage = signal('');
-  resumeData = signal<ResumeUploadResponse | null>(null);
+  analysisData = signal<ResumeAnalysisResponse | null>(null);
 
   private readonly maxFileSize = 5 * 1024 * 1024;
 
@@ -57,9 +56,10 @@ export class ResumeAnalyzer {
   }
 
   private validateAndSetFile(file: File): void {
+
     this.errorMessage.set('');
     this.statusMessage.set('');
-    this.resumeData.set(null);
+    this.analysisData.set(null);
 
     const extension = file.name.split('.').pop()?.toLowerCase();
     const allowedExtensions = ['pdf', 'docx'];
@@ -86,14 +86,17 @@ export class ResumeAnalyzer {
   }
 
   removeFile(input: HTMLInputElement): void {
+
     this.selectedFile = null;
     this.errorMessage.set('');
     this.statusMessage.set('');
-    this.resumeData.set(null);
+    this.analysisData.set(null);
+
     input.value = '';
   }
 
   formatFileSize(size: number): string {
+
     if (size < 1024 * 1024) {
       return `${(size / 1024).toFixed(1)} KB`;
     }
@@ -110,19 +113,23 @@ export class ResumeAnalyzer {
     this.isLoading.set(true);
     this.errorMessage.set('');
     this.statusMessage.set('');
-    this.resumeData.set(null);
+    this.analysisData.set(null);
 
-    this.resumeService.uploadResume(this.selectedFile).subscribe({
+    this.resumeService.uploadAndAnalyzeResume(this.selectedFile).subscribe({
 
       next: (response) => {
 
         this.isLoading.set(false);
 
         if (response.success) {
-          this.resumeData.set(response.data);
+
+          this.analysisData.set(response.data);
           this.statusMessage.set(response.message);
+
         } else {
+
           this.errorMessage.set(response.message);
+
         }
       },
 
@@ -132,7 +139,7 @@ export class ResumeAnalyzer {
 
         this.errorMessage.set(
           error.error?.message ||
-          'Unable to upload resume. Please try again.'
+          'Unable to analyze resume. Please try again.'
         );
       }
     });
