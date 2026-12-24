@@ -7,6 +7,7 @@
     </div>
   </div>
 
+  <!-- Input Form -->
   <div class="analysis-card">
     <div class="card-heading">
       <div class="heading-icon">
@@ -25,8 +26,8 @@
         type="text"
         class="form-control"
         placeholder="e.g. Java Full Stack Developer"
-        [value]="targetRole"
-        (input)="targetRole = $any($event.target).value"
+        [value]="targetRole()"
+        (input)="targetRole.set($any($event.target).value)"
       />
     </div>
 
@@ -37,8 +38,8 @@
         class="form-control"
         rows="5"
         placeholder="e.g. Java, Spring Boot, Angular, MySQL, REST API..."
-        [value]="currentSkills"
-        (input)="currentSkills = $any($event.target).value"
+        [value]="currentSkills()"
+        (input)="currentSkills.set($any($event.target).value)"
       ></textarea>
       <small>Separate skills using commas.</small>
     </div>
@@ -48,38 +49,215 @@
       <select
         id="experienceLevel"
         class="form-select"
-        [value]="experienceLevel"
-        (change)="experienceLevel = $any($event.target).value"
+        [value]="experienceLevel()"
+        (change)="experienceLevel.set($any($event.target).value)"
       >
         <option value="">Select experience level</option>
         <option value="Fresher">Fresher</option>
-        <option value="0-1 years">0–1 Years</option>
-        <option value="1-3 years">1–3 Years</option>
-        <option value="3-5 years">3–5 Years</option>
+        <option value="0-1 years">0-1 Years</option>
+        <option value="1-3 years">1-3 Years</option>
+        <option value="3-5 years">3-5 Years</option>
         <option value="5+ years">5+ Years</option>
       </select>
     </div>
 
-    @if (errorMessage) {
+    @if (errorMessage()) {
       <div class="alert alert-danger">
         <i class="bi bi-exclamation-circle"></i>
-        {{ errorMessage }}
+        {{ errorMessage() }}
       </div>
     }
 
-    @if (statusMessage) {
+    @if (statusMessage()) {
       <div class="alert alert-success">
         <i class="bi bi-check-circle"></i>
-        {{ statusMessage }}
+        {{ statusMessage() }}
       </div>
     }
 
-    <button class="btn btn-primary analyze-btn" (click)="analyzeSkillGap()">
-      <i class="bi bi-stars"></i>
-      Analyze My Skill Gap
+    <button
+      class="btn btn-primary analyze-btn"
+      (click)="analyzeSkillGap()"
+      [disabled]="isLoading()"
+    >
+      @if (isLoading()) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        AI Analyzing...
+      } @else {
+        <i class="bi bi-stars"></i>
+        Analyze My Skill Gap
+      }
     </button>
   </div>
 
+  <!-- AI Analysis Results -->
+  @if (analysisData(); as result) {
+    <div class="skill-results">
+      <div class="results-heading">
+        <span class="page-label"> <i class="bi bi-stars"></i> AI POWERED ANALYSIS </span>
+        <h3>Your Skill Gap Analysis</h3>
+        <p>
+          Analysis for <strong>{{ result.targetRole }}</strong> ({{ result.experienceLevel }})
+        </p>
+      </div>
+
+      <!-- Current Skills -->
+      <div class="result-card">
+        <div class="result-card-heading">
+          <i class="bi bi-person-check"></i>
+          <h5>Current Skills</h5>
+        </div>
+
+        <div class="skill-tags">
+          @for (skill of result.currentSkills; track skill) {
+            <span class="skill-tag current-tag">{{ skill }}</span>
+          }
+        </div>
+      </div>
+
+      <!-- Required Skills -->
+      <div class="result-card">
+        <div class="result-card-heading">
+          <i class="bi bi-bullseye"></i>
+          <h5>Required Skills for Your Target Role</h5>
+        </div>
+
+        <div class="skill-tags">
+          @for (skill of result.requiredSkills; track skill) {
+            <span class="skill-tag required-tag">{{ skill }}</span>
+          }
+        </div>
+      </div>
+
+      <!-- Matched Skills -->
+      <div class="result-card">
+        <div class="result-card-heading">
+          <i class="bi bi-check-circle"></i>
+          <h5>Matched Skills</h5>
+        </div>
+
+        @if (result.matchedSkills.length > 0) {
+          <div class="skill-tags">
+            @for (skill of result.matchedSkills; track skill) {
+              <span class="skill-tag matched-tag">
+                <i class="bi bi-check2"></i>
+                {{ skill }}
+              </span>
+            }
+          </div>
+        } @else {
+          <p>No matched skills identified.</p>
+        }
+      </div>
+
+      <!-- Missing Skills -->
+      <div class="result-card">
+        <div class="result-card-heading">
+          <i class="bi bi-exclamation-circle"></i>
+          <h5>Missing Skills & Skill Gap Analysis</h5>
+        </div>
+
+        @if (result.missingSkills.length > 0) {
+          @for (skill of result.missingSkills; track skill.skillName) {
+            <div class="gap-item">
+              <div class="gap-item-heading">
+                <h6>{{ skill.skillName }}</h6>
+                <span
+                  class="priority-badge"
+                  [class.priority-high]="skill.priority.toUpperCase() === 'HIGH'"
+                  [class.priority-medium]="skill.priority.toUpperCase() === 'MEDIUM'"
+                  [class.priority-low]="skill.priority.toUpperCase() === 'LOW'"
+                >
+                  {{ skill.priority }}
+                </span>
+              </div>
+              <p>{{ skill.reason }}</p>
+            </div>
+          }
+        } @else {
+          <p>No missing skills identified. Great work!</p>
+        }
+      </div>
+
+      <!-- Learning Recommendations -->
+      <div class="result-card">
+        <div class="result-card-heading">
+          <i class="bi bi-lightbulb"></i>
+          <h5>Recommended Learning</h5>
+        </div>
+
+        @for (recommendation of result.learningRecommendations; track recommendation.skillName) {
+          <div class="recommendation-item">
+            <div class="recommendation-heading">
+              <h6>{{ recommendation.skillName }}</h6>
+              <span class="duration-badge">
+                <i class="bi bi-clock"></i>
+                {{ recommendation.estimatedDuration }}
+              </span>
+            </div>
+
+            <p>{{ recommendation.learningObjective }}</p>
+
+            <span
+              class="priority-badge"
+              [class.priority-high]="recommendation.priority.toUpperCase() === 'HIGH'"
+              [class.priority-medium]="recommendation.priority.toUpperCase() === 'MEDIUM'"
+              [class.priority-low]="recommendation.priority.toUpperCase() === 'LOW'"
+            >
+              {{ recommendation.priority }} Priority
+            </span>
+          </div>
+        }
+      </div>
+
+      <!-- Learning Roadmap -->
+      <div class="result-card">
+        <div class="result-card-heading">
+          <i class="bi bi-map"></i>
+          <h5>Your Learning Roadmap</h5>
+        </div>
+
+        <div class="roadmap">
+          @for (step of result.learningRoadmap; track step.phase; let i = $index) {
+            <div class="roadmap-item">
+              <div class="roadmap-number">{{ i + 1 }}</div>
+
+              <div class="roadmap-content">
+                <div class="roadmap-heading">
+                  <h6>{{ step.phase }}</h6>
+                  <span class="duration-badge">{{ step.duration }}</span>
+                </div>
+
+                <p class="roadmap-label">Topics to learn</p>
+                <ul>
+                  @for (topic of step.topics; track topic) {
+                    <li>{{ topic }}</li>
+                  }
+                </ul>
+
+                <div class="expected-outcome">
+                  <strong>Expected Outcome:</strong>
+                  {{ step.expectedOutcome }}
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Career Readiness -->
+      <div class="result-card readiness-card">
+        <div class="result-card-heading">
+          <i class="bi bi-trophy"></i>
+          <h5>Career Readiness</h5>
+        </div>
+
+        <p>{{ result.careerReadiness }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- Information Section -->
   <div class="info-section">
     <h5>What You'll Discover</h5>
 

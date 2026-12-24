@@ -1,4 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { finalize } from 'rxjs';
+
+import { JobMatchService } from '../../core/services/job-match.service';
+import { JobMatchAnalysisResponse } from '../../core/models/job-match.models';
 
 @Component({
   selector: 'app-job-match',
@@ -8,12 +12,22 @@ import { Component } from '@angular/core';
   styleUrl: './job-match.scss',
 })
 export class JobMatch {
-  selectedFile: File | null = null;
-  jobDescription = '';
-  errorMessage = '';
-  statusMessage = '';
 
-  private readonly maxFileSize = 10 * 1024 * 1024;
+  private readonly jobMatchService = inject(JobMatchService);
+
+  // Form Signals
+  selectedFile = signal<File | null>(null);
+  jobDescription = signal('');
+
+  // State Signals
+  errorMessage = signal('');
+  statusMessage = signal('');
+  isLoading = signal(false);
+
+  // AI Analysis Result
+  analysisData = signal<JobMatchAnalysisResponse | null>(null);
+
+  private readonly maxFileSize = 5 * 1024 * 1024;
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -21,37 +35,50 @@ export class JobMatch {
 
     if (!file) return;
 
-    this.errorMessage = '';
-    this.statusMessage = '';
+    this.errorMessage.set('');
+    this.statusMessage.set('');
+    this.analysisData.set(null);
 
     const extension = file.name.split('.').pop()?.toLowerCase();
 
-    if (!['pdf', 'doc', 'docx'].includes(extension ?? '')) {
-      this.selectedFile = null;
-      this.errorMessage = 'Please upload a PDF, DOC or DOCX file.';
+    if (!['pdf', 'docx'].includes(extension ?? '')) {
+      this.selectedFile.set(null);
+      this.errorMessage.set('Please upload a PDF or DOCX file.');
+      input.value = '';
       return;
     }
 
     if (file.size > this.maxFileSize) {
-      this.selectedFile = null;
-      this.errorMessage = 'File size must be less than 10 MB.';
+      this.selectedFile.set(null);
+      this.errorMessage.set('File size must not exceed 5 MB.');
+      input.value = '';
       return;
     }
 
     if (file.size === 0) {
-      this.selectedFile = null;
-      this.errorMessage = 'The selected file is empty.';
+      this.selectedFile.set(null);
+      this.errorMessage.set('The selected file is empty.');
+      input.value = '';
       return;
     }
 
-    this.selectedFile = file;
+    this.selectedFile.set(file);
+    this.statusMessage.set('Resume uploaded successfully!');
+  }
+
+  onJobDescriptionChange(value: string): void {
+    this.jobDescription.set(value);
+    this.errorMessage.set('');
+    this.statusMessage.set('');
+    this.analysisData.set(null);
   }
 
   removeFile(input: HTMLInputElement): void {
-    this.selectedFile = null;
+    this.selectedFile.set(null);
     input.value = '';
-    this.errorMessage = '';
-    this.statusMessage = '';
+    this.errorMessage.set('');
+    this.statusMessage.set('');
+    this.analysisData.set(null);
   }
 
   formatFileSize(size: number): string {
@@ -61,20 +88,50 @@ export class JobMatch {
   }
 
   analyzeJobMatch(): void {
-    this.errorMessage = '';
-    this.statusMessage = '';
+    this.errorMessage.set('');
+    this.statusMessage.set('');
+    this.analysisData.set(null);
 
-    if (!this.selectedFile) {
-      this.errorMessage = 'Please upload your resume first.';
+    const file = this.selectedFile();
+    const description = this.jobDescription().trim();
+
+    if (!file) {
+      this.errorMessage.set('Please upload your resume first.');
       return;
     }
 
-    if (!this.jobDescription.trim()) {
-      this.errorMessage = 'Please enter the job description.';
+    if (!description) {
+      this.errorMessage.set('Please enter the job description.');
       return;
     }
 
-    this.statusMessage =
-      'Your resume and job description are ready. AI matching will be connected in the next integration step.';
+    this.isLoading.set(true);
+    this.statusMessage.set('AI is analyzing your resume against the job description...');
+
+    this.jobMatchService
+      .analyzeJobMatch(file, description)
+      .pipe(
+        finalize(() => this.isLoading.set(false))
+      )
+      .subscribe({
+        next: (response) => {
+          if (response.success && response.data) {
+            this.analysisData.set(response.data);
+            this.statusMessage.set('Job matching analysis completed successfully!');
+          } else {
+            this.errorMessage.set(
+              response.message || 'Unable to analyze job match.'
+            );
+            this.statusMessage.set('');
+          }
+        },
+        error: (error) => {
+          this.errorMessage.set(
+            error.error?.message ||
+            'Something went wrong while analyzing your job match. Please try again.'
+          );
+          this.statusMessage.set('');
+        },
+      });
   }
 }

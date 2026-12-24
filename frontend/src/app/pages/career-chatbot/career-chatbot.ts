@@ -1,7 +1,10 @@
 
 import { DatePipe } from '@angular/common';
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
+import { CareerChatbotService } from '../../core/services/career-chatbot.service';
+import { CareerChatbotHistoryMessage } from '../../core/models/career-chatbot.models';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -17,19 +20,27 @@ interface ChatMessage {
   styleUrl: './career-chatbot.scss',
 })
 export class CareerChatbot {
-  @ViewChild('chatMessages') chatMessages!: ElementRef<HTMLDivElement>;
 
-  userMessage = '';
-  isLoading = false;
+  private chatbotService = inject(CareerChatbotService);
 
-  messages: ChatMessage[] = [
+  @ViewChild('chatMessages')
+  chatMessages!: ElementRef<HTMLDivElement>;
+
+  // Reactive state using Angular Signals
+  userMessage = signal('');
+
+  isLoading = signal(false);
+
+  errorMessage = signal('');
+
+  messages = signal<ChatMessage[]>([
     {
       role: 'assistant',
       content:
         'Hello! 👋 I am your AI Career Assistant. Ask me anything about career planning, programming, interviews, resumes, or job preparation.',
       time: new Date(),
     },
-  ];
+  ]);
 
   suggestedQuestions = [
     'How can I become a Java Full Stack Developer?',
@@ -39,57 +50,144 @@ export class CareerChatbot {
   ];
 
   sendMessage(): void {
-    const message = this.userMessage.trim();
 
-    if (!message || this.isLoading) return;
+    const message = this.userMessage().trim();
 
-    this.messages.push({
-      role: 'user',
-      content: message,
-      time: new Date(),
-    });
+    if (!message || this.isLoading()) {
+      return;
+    }
 
-    this.userMessage = '';
-    this.isLoading = true;
+    this.errorMessage.set('');
 
-    // Temporary response until backend AI integration.
-    setTimeout(() => {
-      this.messages.push({
-        role: 'assistant',
-        content:
-          'Thanks for your question! AI-powered career guidance will be connected through the backend in the next integration phase.',
+    // Prepare previous conversation history.
+    const conversationHistory: CareerChatbotHistoryMessage[] =
+      this.messages()
+        .slice(-20)
+        .map((msg) => ({
+          role: msg.role,
+          content: msg.content,
+        }));
+
+    // Add user's message.
+    this.messages.update((currentMessages) => [
+      ...currentMessages,
+      {
+        role: 'user',
+        content: message,
         time: new Date(),
-      });
+      },
+    ]);
 
-      this.isLoading = false;
-      this.scrollToBottom();
-    }, 800);
+    this.userMessage.set('');
+    this.isLoading.set(true);
+
+    this.chatbotService.sendMessage({
+      message,
+      conversationHistory,
+    }).subscribe({
+
+      next: (response) => {
+
+        const reply = this.extractReply(response.data?.reply);
+
+        this.messages.update((currentMessages) => [
+          ...currentMessages,
+          {
+            role: 'assistant',
+            content: reply,
+            time: new Date(),
+          },
+        ]);
+
+        this.isLoading.set(false);
+        this.scrollToBottom();
+      },
+
+      error: (error) => {
+
+        console.error('Career chatbot error:', error);
+
+        this.errorMessage.set(
+          'Unable to connect to the AI Career Assistant. Please try again.'
+        );
+
+        this.messages.update((currentMessages) => [
+          ...currentMessages,
+          {
+            role: 'assistant',
+            content:
+              'Sorry, I could not generate a response right now. Please try again.',
+            time: new Date(),
+          },
+        ]);
+
+        this.isLoading.set(false);
+        this.scrollToBottom();
+      },
+    });
 
     this.scrollToBottom();
   }
 
+  private extractReply(reply: string | undefined): string {
+
+    if (!reply || !reply.trim()) {
+      return 'Sorry, I received an empty response. Please try again.';
+    }
+
+    try {
+
+      const parsed = JSON.parse(reply);
+
+      if (typeof parsed.response === 'string') {
+        return parsed.response;
+      }
+
+      if (typeof parsed.reply === 'string') {
+        return parsed.reply;
+      }
+
+    } catch {
+      // Return normal text if Gemini does not return JSON.
+    }
+
+    return reply;
+  }
+
   askSuggestion(question: string): void {
-    this.userMessage = question;
+
+    this.userMessage.set(question);
+
     this.sendMessage();
   }
 
   clearChat(): void {
-    this.messages = [
+
+    this.messages.set([
       {
         role: 'assistant',
         content:
           'Hello again! 👋 Your new conversation has started. How can I help with your career today?',
         time: new Date(),
       },
-    ];
+    ]);
+
+    this.userMessage.set('');
+    this.errorMessage.set('');
+    this.isLoading.set(false);
   }
 
   private scrollToBottom(): void {
+
     setTimeout(() => {
+
       if (this.chatMessages) {
+
         const element = this.chatMessages.nativeElement;
+
         element.scrollTop = element.scrollHeight;
       }
+
     }, 50);
   }
 }

@@ -6,7 +6,7 @@
       <p>Your personal AI assistant for career guidance and growth.</p>
     </div>
 
-    <button class="btn clear-btn" (click)="clearChat()">
+    <button class="btn clear-btn" type="button" (click)="clearChat()" [disabled]="isLoading()">
       <i class="bi bi-trash3"></i> Clear Chat
     </button>
   </div>
@@ -29,7 +29,7 @@
     </div>
 
     <div class="chat-messages" #chatMessages>
-      @for (message of messages; track $index) {
+      @for (message of messages(); track $index) {
         <div class="message-row" [class.user-row]="message.role === 'user'">
           @if (message.role === 'assistant') {
             <div class="message-avatar bot-message-avatar">
@@ -55,11 +55,12 @@
         </div>
       }
 
-      @if (isLoading) {
+      @if (isLoading()) {
         <div class="message-row">
           <div class="message-avatar bot-message-avatar">
             <i class="bi bi-robot"></i>
           </div>
+
           <div class="typing-indicator">
             <span></span>
             <span></span>
@@ -69,12 +70,24 @@
       }
     </div>
 
+    @if (errorMessage()) {
+      <div class="alert alert-danger mx-3 mt-3 mb-0">
+        <i class="bi bi-exclamation-circle"></i>
+        {{ errorMessage() }}
+      </div>
+    }
+
     <div class="suggestions-section">
       <p>Try asking:</p>
 
       <div class="suggestion-list">
         @for (question of suggestedQuestions; track question) {
-          <button class="suggestion-chip" (click)="askSuggestion(question)" [disabled]="isLoading">
+          <button
+            class="suggestion-chip"
+            type="button"
+            (click)="askSuggestion(question)"
+            [disabled]="isLoading()"
+          >
             <i class="bi bi-stars"></i>
             {{ question }}
           </button>
@@ -89,19 +102,20 @@
           name="userMessage"
           class="form-control"
           placeholder="Ask anything about your career..."
-          [(ngModel)]="userMessage"
-          [disabled]="isLoading"
+          [ngModel]="userMessage()"
+          (ngModelChange)="userMessage.set($event)"
+          [disabled]="isLoading()"
           autocomplete="off"
         />
 
-        <button type="submit" class="send-btn" [disabled]="!userMessage.trim() || isLoading">
+        <button type="submit" class="send-btn" [disabled]="!userMessage().trim() || isLoading()">
           <i class="bi bi-send-fill"></i>
         </button>
       </form>
 
       <p class="input-note">
         <i class="bi bi-info-circle"></i>
-        AI responses will be connected in the backend integration phase.
+        Powered by Gemini AI. Ask questions about your career anytime.
       </p>
     </div>
   </div>

@@ -26,16 +26,16 @@
         <input
           #fileInput
           type="file"
-          accept=".pdf,.doc,.docx"
+          accept=".pdf,.docx"
           hidden
           (change)="onFileSelected($event)"
         />
 
-        @if (!selectedFile) {
+        @if (!selectedFile()) {
           <div class="upload-placeholder">
             <i class="bi bi-cloud-arrow-up"></i>
             <h3>Upload Your Resume</h3>
-            <p>PDF, DOC or DOCX · Maximum 10 MB</p>
+            <p>PDF or DOCX · Maximum 5 MB</p>
 
             <button type="button" class="btn-outline-purple" (click)="fileInput.click()">
               <i class="bi bi-folder2-open"></i>
@@ -49,8 +49,8 @@
             </div>
 
             <div class="file-details">
-              <h3>{{ selectedFile.name }}</h3>
-              <p>{{ formatFileSize(selectedFile.size) }} · Uploaded</p>
+              <h3>{{ selectedFile()!.name }}</h3>
+              <p>{{ formatFileSize(selectedFile()!.size) }} · Selected</p>
             </div>
 
             <button
@@ -58,6 +58,7 @@
               class="remove-btn"
               (click)="removeFile(fileInput)"
               title="Remove file"
+              [disabled]="isLoading()"
             >
               <i class="bi bi-trash3"></i>
             </button>
@@ -82,29 +83,38 @@
 
 Example:
 We are looking for a Java Full Stack Developer with experience in Java, Spring Boot, Angular, REST APIs and MySQL..."
-        [value]="jobDescription"
-        (input)="jobDescription = $any($event.target).value"
+        [value]="jobDescription()"
+        (input)="onJobDescriptionChange($any($event.target).value)"
+        [disabled]="isLoading()"
       ></textarea>
 
       <div class="textarea-footer">
-        <span><i class="bi bi-info-circle"></i> Include skills and requirements.</span>
-        <span>{{ jobDescription.length }} characters</span>
+        <span>
+          <i class="bi bi-info-circle"></i>
+          Include skills and requirements.
+        </span>
+        <span>{{ jobDescription().length }} characters</span>
       </div>
     </section>
   </div>
 
-  <!-- Error / Success -->
-  @if (errorMessage) {
+  <!-- Error Message -->
+  @if (errorMessage()) {
     <div class="message error-message">
       <i class="bi bi-exclamation-circle"></i>
-      {{ errorMessage }}
+      {{ errorMessage() }}
     </div>
   }
 
-  @if (statusMessage) {
+  <!-- Success / Loading Message -->
+  @if (statusMessage()) {
     <div class="message success-message">
-      <i class="bi bi-check-circle"></i>
-      {{ statusMessage }}
+      @if (isLoading()) {
+        <i class="bi bi-arrow-repeat"></i>
+      } @else {
+        <i class="bi bi-check-circle"></i>
+      }
+      {{ statusMessage() }}
     </div>
   }
 
@@ -115,52 +125,229 @@ We are looking for a Java Full Stack Developer with experience in Java, Spring B
       <p>Upload your resume and add a job description to get started.</p>
     </div>
 
-    <button type="button" class="btn-analyze" (click)="analyzeJobMatch()">
-      <i class="bi bi-stars"></i>
-      Analyze Job Match
-      <i class="bi bi-arrow-right"></i>
+    <button type="button" class="btn-analyze" (click)="analyzeJobMatch()" [disabled]="isLoading()">
+      @if (isLoading()) {
+        <span class="spinner-border spinner-border-sm"></span>
+        Analyzing...
+      } @else {
+        <i class="bi bi-stars"></i>
+        Analyze Job Match
+        <i class="bi bi-arrow-right"></i>
+      }
     </button>
   </div>
 
-  <!-- Future Results Preview -->
-  <section class="results-preview">
-    <div class="section-heading">
-      <h2>What You'll Discover</h2>
-      <p>Your AI-powered job compatibility report.</p>
-    </div>
-
-    <div class="results-grid">
-      <div class="result-card">
-        <div class="result-icon purple">
-          <i class="bi bi-speedometer2"></i>
-        </div>
-        <h3>Match Percentage</h3>
-        <p>Understand how closely your resume matches the job.</p>
+  <!-- AI Analysis Results -->
+  @if (analysisData(); as result) {
+    <section class="results-preview analysis-results">
+      <!-- Match Percentage -->
+      <div class="section-heading">
+        <h2><i class="bi bi-graph-up-arrow"></i> Job Match Results</h2>
+        <p>AI-powered analysis of your resume against this job description.</p>
       </div>
 
-      <div class="result-card">
-        <div class="result-icon green">
-          <i class="bi bi-check-circle"></i>
+      <div class="match-score-card">
+        <div class="score-content">
+          <span class="score-label">YOUR JOB MATCH SCORE</span>
+          <h3>{{ result.matchPercentage }}<span>%</span></h3>
+          <p>Overall compatibility with this job</p>
         </div>
-        <h3>Matching Skills</h3>
-        <p>Discover the skills you already have for this role.</p>
+
+        <div class="score-icon">
+          <i class="bi bi-trophy"></i>
+        </div>
       </div>
 
-      <div class="result-card">
-        <div class="result-icon orange">
-          <i class="bi bi-exclamation-circle"></i>
+      <!-- Matching Skills -->
+      <div class="analysis-card">
+        <div class="analysis-card-heading">
+          <div class="result-icon green">
+            <i class="bi bi-check-circle"></i>
+          </div>
+          <div>
+            <h3>Matching Skills</h3>
+            <p>Skills identified in your resume that match the job.</p>
+          </div>
         </div>
-        <h3>Missing Skills</h3>
-        <p>Identify skills and qualifications you need to develop.</p>
+
+        @if (result.matchedSkills.length > 0) {
+          <div class="skill-tags">
+            @for (skill of result.matchedSkills; track skill) {
+              <span class="skill-tag matched-tag">
+                <i class="bi bi-check2"></i>
+                {{ skill }}
+              </span>
+            }
+          </div>
+        } @else {
+          <p class="empty-result">No matching skills identified.</p>
+        }
       </div>
 
-      <div class="result-card">
-        <div class="result-icon blue">
-          <i class="bi bi-lightbulb"></i>
+      <!-- Missing Skills -->
+      <div class="analysis-card">
+        <div class="analysis-card-heading">
+          <div class="result-icon orange">
+            <i class="bi bi-exclamation-circle"></i>
+          </div>
+          <div>
+            <h3>Missing Skills</h3>
+            <p>Skills that may improve your compatibility.</p>
+          </div>
         </div>
-        <h3>AI Suggestions</h3>
-        <p>Get recommendations to improve your job compatibility.</p>
+
+        @if (result.missingSkills.length > 0) {
+          <div class="missing-skills-list">
+            @for (skill of result.missingSkills; track skill.skillName) {
+              <div class="missing-skill-item">
+                <div class="missing-skill-header">
+                  <h4>{{ skill.skillName }}</h4>
+                  <span
+                    class="importance-badge"
+                    [class.high]="skill.importance.toUpperCase() === 'HIGH'"
+                    [class.medium]="skill.importance.toUpperCase() === 'MEDIUM'"
+                    [class.low]="skill.importance.toUpperCase() === 'LOW'"
+                  >
+                    {{ skill.importance }}
+                  </span>
+                </div>
+                <p>{{ skill.reason }}</p>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty-result">No major missing skills identified.</p>
+        }
       </div>
-    </div>
-  </section>
+
+      <!-- Relevant Experience -->
+      <div class="analysis-card">
+        <div class="analysis-card-heading">
+          <div class="result-icon purple">
+            <i class="bi bi-briefcase"></i>
+          </div>
+          <div>
+            <h3>Relevant Experience</h3>
+            <p>Projects and experience relevant to the job.</p>
+          </div>
+        </div>
+
+        @if (result.relevantExperience.length > 0) {
+          <ul class="analysis-list">
+            @for (experience of result.relevantExperience; track experience) {
+              <li>
+                <i class="bi bi-check-circle-fill"></i>
+                {{ experience }}
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-result">No relevant experience identified.</p>
+        }
+      </div>
+
+      <!-- Strengths -->
+      <div class="analysis-card">
+        <div class="analysis-card-heading">
+          <div class="result-icon green">
+            <i class="bi bi-award"></i>
+          </div>
+          <div>
+            <h3>Your Strengths</h3>
+            <p>Positive points identified by AI.</p>
+          </div>
+        </div>
+
+        @if (result.strengths.length > 0) {
+          <ul class="analysis-list">
+            @for (strength of result.strengths; track strength) {
+              <li>
+                <i class="bi bi-check-circle-fill"></i>
+                {{ strength }}
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-result">No strengths identified.</p>
+        }
+      </div>
+
+      <!-- Improvement Suggestions -->
+      <div class="analysis-card">
+        <div class="analysis-card-heading">
+          <div class="result-icon blue">
+            <i class="bi bi-lightbulb"></i>
+          </div>
+          <div>
+            <h3>Improvement Suggestions</h3>
+            <p>Recommendations to improve your job readiness.</p>
+          </div>
+        </div>
+
+        @if (result.improvementSuggestions.length > 0) {
+          <ul class="analysis-list suggestion-list">
+            @for (suggestion of result.improvementSuggestions; track suggestion) {
+              <li>
+                <i class="bi bi-lightbulb-fill"></i>
+                {{ suggestion }}
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-result">No improvement suggestions available.</p>
+        }
+      </div>
+
+      <!-- Overall Feedback -->
+      <div class="overall-feedback">
+        <div class="feedback-heading">
+          <i class="bi bi-stars"></i>
+          <h3>Overall AI Feedback</h3>
+        </div>
+        <p>{{ result.overallFeedback }}</p>
+      </div>
+    </section>
+  } @else {
+    <!-- Results Preview -->
+    <section class="results-preview">
+      <div class="section-heading">
+        <h2>What You'll Discover</h2>
+        <p>Your AI-powered job compatibility report.</p>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-card">
+          <div class="result-icon purple">
+            <i class="bi bi-speedometer2"></i>
+          </div>
+          <h3>Match Percentage</h3>
+          <p>Understand how closely your resume matches the job.</p>
+        </div>
+
+        <div class="result-card">
+          <div class="result-icon green">
+            <i class="bi bi-check-circle"></i>
+          </div>
+          <h3>Matching Skills</h3>
+          <p>Discover the skills you already have for this role.</p>
+        </div>
+
+        <div class="result-card">
+          <div class="result-icon orange">
+            <i class="bi bi-exclamation-circle"></i>
+          </div>
+          <h3>Missing Skills</h3>
+          <p>Identify skills and qualifications you need to develop.</p>
+        </div>
+
+        <div class="result-card">
+          <div class="result-icon blue">
+            <i class="bi bi-lightbulb"></i>
+          </div>
+          <h3>AI Suggestions</h3>
+          <p>Get recommendations to improve your job compatibility.</p>
+        </div>
+      </div>
+    </section>
+  }
 </div>
