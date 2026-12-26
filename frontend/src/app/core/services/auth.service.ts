@@ -52,6 +52,22 @@ export class AuthService {
     );
   }
 
+  // Update User Profile
+  updateProfile(request: { name: string; email: string }): Observable<ApiResponse<LoginResponse>> {
+    return this.http
+      .put<ApiResponse<LoginResponse>>(
+        `${this.authUrl}/profile`,
+        request
+      )
+      .pipe(
+        tap(response => {
+          if (response.success && response.data.token) {
+            sessionStorage.setItem('access_token', response.data.token);
+          }
+        })
+      );
+  }
+
   // Logout
   logout(): void {
     sessionStorage.removeItem('access_token');

@@ -1,10 +1,11 @@
 
 import { NgClass } from '@angular/common';
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [NgClass],
+  imports: [NgClass, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -86,28 +87,32 @@ export class Dashboard {
       description: 'Analyze your resume and improve your ATS score.',
       icon: 'bi-file-earmark-person',
       color: 'purple',
-      label: 'Analyze Resume'
+      label: 'Analyze Resume',
+      route: '/resume-analyzer'
     },
     {
       title: 'Job Match',
       description: 'Find jobs that match your skills and experience.',
       icon: 'bi-briefcase',
       color: 'blue',
-      label: 'Find Jobs'
+      label: 'Find Jobs',
+      route: '/job-match'
     },
     {
       title: 'Skill Gap Analyzer',
       description: 'Discover missing skills and improve your profile.',
       icon: 'bi-graph-up-arrow',
       color: 'orange',
-      label: 'Analyze Skills'
+      label: 'Analyze Skills',
+      route: '/skill-gap'
     },
     {
       title: 'Interview Preparation',
       description: 'Practice interview questions with AI assistance.',
       icon: 'bi-chat-square-text',
       color: 'green',
-      label: 'Start Practice'
+      label: 'Start Practice',
+      route: '/interview-prep'
     }
   ];
 

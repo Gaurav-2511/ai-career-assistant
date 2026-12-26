@@ -16,6 +16,7 @@ public class GeminiServiceImpl implements GeminiService {
     private final BiFunction<String, GenerateContentConfig, String> contentGenerator;
 
     @Autowired
+
     public GeminiServiceImpl(Client geminiClient) {
         this.contentGenerator = (prompt, config) ->
                 geminiClient.models.generateContent(

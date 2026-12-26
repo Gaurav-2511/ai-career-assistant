@@ -2,6 +2,7 @@ package com.careerassistant.backend.controller;
 
 import com.careerassistant.backend.dto.dtoRequest.LoginRequest;
 import com.careerassistant.backend.dto.dtoRequest.RegisterRequest;
+import com.careerassistant.backend.dto.dtoRequest.UpdateProfileRequest;
 import com.careerassistant.backend.dto.dtoResponse.ApiResponse;
 import com.careerassistant.backend.dto.dtoResponse.LoginResponse;
 import com.careerassistant.backend.dto.dtoResponse.UserResponse;
@@ -68,6 +69,20 @@ public class UserController {
         );
 
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<ApiResponse<LoginResponse>> updateProfile(
+            @Valid @RequestBody UpdateProfileRequest request,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        LoginResponse updatedUser = userService.updateProfile(email, request);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Profile updated successfully.", updatedUser)
+        );
     }
 
 }

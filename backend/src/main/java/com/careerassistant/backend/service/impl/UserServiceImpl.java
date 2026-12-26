@@ -2,6 +2,7 @@ package com.careerassistant.backend.service.impl;
 
 import com.careerassistant.backend.dto.dtoRequest.LoginRequest;
 import com.careerassistant.backend.dto.dtoRequest.RegisterRequest;
+import com.careerassistant.backend.dto.dtoRequest.UpdateProfileRequest;
 import com.careerassistant.backend.dto.dtoResponse.LoginResponse;
 import com.careerassistant.backend.dto.dtoResponse.UserResponse;
 import com.careerassistant.backend.entity.User;
@@ -101,6 +102,35 @@ public class UserServiceImpl implements UserService {
                 user.getName(),
                 user.getEmail(),
                 user.getCreatedAt()
+        );
+    }
+
+    @Override
+    @Transactional
+    public LoginResponse updateProfile(String currentEmail, UpdateProfileRequest request) {
+
+        User user = userRepository.findByEmail(currentEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+
+        if (!user.getEmail().equalsIgnoreCase(request.getEmail())) {
+            if (userRepository.existsByEmailAndIdNot(request.getEmail(), user.getId())) {
+                throw new BadRequestException("Email is already registered.");
+            }
+        }
+
+        user.setName(request.getName());
+        user.setEmail(request.getEmail());
+
+        User updatedUser = userRepository.save(user);
+
+        String token = jwtService.generateToken(updatedUser.getEmail());
+
+        return new LoginResponse(
+                token,
+                "Bearer",
+                updatedUser.getId(),
+                updatedUser.getName(),
+                updatedUser.getEmail()
         );
     }
 

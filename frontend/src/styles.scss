@@ -3,31 +3,50 @@
    AI CAREER ASSISTANT - PURPLE & WHITE THEME
    ========================================= */
 
-/* 1. CSS Variables */
+/* 1. Theme Tokens */
 :root {
-  --primary: #6c3ce9;
-  --primary-dark: #35146d;
+  color-scheme: light;
+
+  --accent-rgb: 108, 60, 233;
+  --accent-light: #6c3ce9;
+  --accent-dark: #a78bfa;
+  --accent-hover-light: #35146d;
+  --accent-hover-dark: #d0c0ff;
+  --accent-soft-light: #f5f3ff;
+  --accent-soft-dark: #30264a;
+  --accent-gradient-light: linear-gradient(135deg, #6c3ce9, #8b5cf6);
+  --accent-gradient-dark: linear-gradient(135deg, #a78bfa, #c4b5fd);
+
+  --primary: var(--accent-light);
+  --primary-dark: var(--accent-hover-light);
   --primary-light: #8b5cf6;
-  --primary-soft: #f5f3ff;
+  --primary-soft: var(--accent-soft-light);
+  --text-on-accent: #ffffff;
 
   --bg-primary: #f8f7ff;
-  --bg-white: #ffffff;
+  --bg-secondary: #f1eef9;
+  --bg-card: #ffffff;
+  --bg-sidebar: #ffffff;
+  --bg-navbar: #ffffff;
+  --bg-input: #ffffff;
 
   --text-primary: #171329;
   --text-secondary: #6b6680;
   --text-muted: #9691a8;
 
   --border-color: #e9e5f5;
+  --hover-background: var(--accent-soft-light);
+  --focus-ring: rgba(var(--accent-rgb), 0.25);
 
-  --gradient-primary: linear-gradient(
-    135deg,
-    #6c3ce9,
-    #8b5cf6
-  );
+  --gradient-primary: var(--accent-gradient-light);
 
   --shadow-sm: 0 2px 10px rgba(53, 20, 109, 0.05);
   --shadow-md: 0 8px 25px rgba(53, 20, 109, 0.08);
-  --shadow-purple: 0 5px 18px rgba(108, 60, 233, 0.2);
+  --shadow-accent: 0 5px 18px rgba(var(--accent-rgb), 0.2);
+
+  /* Compatibility aliases used by existing feature styles. */
+  --bg-white: var(--bg-card);
+  --shadow-purple: var(--shadow-accent);
 
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -74,7 +93,7 @@ a:hover {
 
 /* 4. White Cards */
 .card-white {
-  background: var(--bg-white);
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
@@ -91,28 +110,28 @@ a:hover {
   background: var(--gradient-primary);
   border: none;
   border-radius: var(--radius-md);
-  color: #ffffff;
+  color: var(--text-on-accent);
   font-weight: 600;
   padding: 10px 22px;
-  box-shadow: var(--shadow-purple);
+  box-shadow: var(--shadow-accent);
   transition: all 0.25s ease;
 }
 
 .btn-purple:hover {
-  color: #ffffff;
+  color: var(--text-on-accent);
   transform: translateY(-2px);
-  box-shadow: 0 7px 22px rgba(108, 60, 233, 0.3);
+  box-shadow: 0 7px 22px rgba(var(--accent-rgb), 0.3);
 }
 
 .btn-purple:focus-visible {
-  outline: 3px solid rgba(108, 60, 233, 0.25);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 /* 6. Form Controls */
 .form-control-purple,
 .form-select.form-control-purple {
-  background: #ffffff;
+  background: var(--bg-input);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   color: var(--text-primary);
@@ -124,10 +143,10 @@ a:hover {
 }
 
 .form-control-purple:focus {
-  background: #ffffff;
+  background: var(--bg-input);
   color: var(--text-primary);
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(108, 60, 233, 0.12);
+  box-shadow: 0 0 0 3px var(--focus-ring);
   outline: none;
 }
 
@@ -158,7 +177,7 @@ a:hover {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c4b5fd;
+  background: var(--primary-light);
   border-radius: 10px;
 }
 
@@ -178,4 +197,93 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-primary: #171526;
+  --bg-secondary: #1d1b2c;
+  --bg-card: #242037;
+  --bg-sidebar: #211e31;
+  --bg-navbar: #211e31;
+  --bg-input: #201d30;
+
+  --text-primary: #f5f3ff;
+  --text-secondary: #c4bfd6;
+  --text-muted: #aaa4ba;
+  --text-on-accent: #171526;
+
+  --border-color: #39334d;
+  --primary: var(--accent-dark);
+  --primary-dark: var(--accent-hover-dark);
+  --primary-soft: var(--accent-soft-dark);
+  --hover-background: var(--accent-soft-dark);
+  --gradient-primary: var(--accent-gradient-dark);
+  --focus-ring: rgba(var(--accent-rgb), 0.35);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-accent='blue'] {
+  --accent-rgb: 37, 99, 235;
+  --accent-light: #2563eb;
+  --accent-dark: #81aaff;
+  --accent-hover-light: #1d4ed8;
+  --accent-hover-dark: #b2ccff;
+  --accent-soft-light: #eff6ff;
+  --accent-soft-dark: #1e2e4b;
+  --primary-light: #60a5fa;
+  --accent-gradient-light: linear-gradient(135deg, #1d4ed8, #2563eb);
+  --accent-gradient-dark: linear-gradient(135deg, #81aaff, #b2ccff);
+}
+
+:root[data-accent='green'] {
+  --accent-rgb: 5, 150, 105;
+  --accent-light: #059669;
+  --accent-dark: #5ee0ae;
+  --accent-hover-light: #047857;
+  --accent-hover-dark: #a2f5d2;
+  --accent-soft-light: #ecfdf5;
+  --accent-soft-dark: #15392f;
+  --primary-light: #34d399;
+  --text-on-accent: #171329;
+  --accent-gradient-light: linear-gradient(135deg, #059669, #10b981);
+  --accent-gradient-dark: linear-gradient(135deg, #34d399, #5ee0ae);
+}
+
+:root[data-accent='pink'] {
+  --accent-rgb: 219, 39, 119;
+  --accent-light: #db2777;
+  --accent-dark: #ff8cc4;
+  --accent-hover-light: #be185d;
+  --accent-hover-dark: #ffc1df;
+  --accent-soft-light: #fdf2f8;
+  --accent-soft-dark: #452337;
+  --primary-light: #f472b6;
+  --accent-gradient-light: linear-gradient(135deg, #be185d, #db2777);
+  --accent-gradient-dark: linear-gradient(135deg, #ff8cc4, #ffc1df);
+}
+
+/* =========================================
+   13. SMOOTH THEME TRANSITION
+   ========================================= */
+
+body,
+.card-white,
+.sidebar,
+.top-navbar,
+.search-box,
+.notification-btn,
+.menu-toggle,
+.form-control-purple,
+.form-select.form-control-purple {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }

@@ -22,7 +22,7 @@
   z-index: 100;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: var(--bg-sidebar);
   border-right: 1px solid var(--border-color);
   padding: 25px 18px;
   transition: transform 0.3s ease;
@@ -44,7 +44,7 @@
   place-items: center;
   border-radius: 13px;
   background: var(--gradient-primary);
-  color: #ffffff;
+  color: var(--text-on-accent);
   font-size: 22px;
   box-shadow: var(--shadow-purple);
 }
@@ -72,6 +72,15 @@
   border: 0;
   color: var(--text-primary);
   font-size: 20px;
+  border-radius: 9px;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.close-sidebar:hover {
+  background: var(--hover-background);
+  color: var(--primary);
 }
 
 .sidebar-menu {
@@ -105,13 +114,13 @@
 }
 
 .menu-link:hover {
-  background: var(--primary-soft);
+  background: var(--hover-background);
   color: var(--primary);
   transform: translateX(3px);
 }
 
 .menu-link.active {
-  color: #ffffff;
+  color: var(--text-on-accent);
   background: var(--gradient-primary);
   box-shadow: var(--shadow-purple);
 }
@@ -122,7 +131,7 @@
 
 .upgrade-card {
   padding: 16px;
-  border: 1px solid #e5dcff;
+  border: 1px solid var(--border-color);
   border-radius: 14px;
   background: var(--primary-soft);
 }
@@ -179,7 +188,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: #ffffff;
+  background: var(--bg-navbar);
   border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: 0;
@@ -221,7 +230,16 @@
   padding: 10px 12px;
   border: 1px solid var(--border-color);
   border-radius: 10px;
-  background: #faf9ff;
+  background: var(--bg-input);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search-box:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .search-box i {
@@ -254,15 +272,24 @@
   position: relative;
   border: 1px solid var(--border-color);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--bg-input);
   color: var(--primary-dark);
   font-size: 17px;
   transition: all 0.2s ease;
+  cursor: pointer;
 }
 
 .notification-btn:hover {
-  background: var(--primary-soft);
+  background: var(--hover-background);
   color: var(--primary);
+}
+
+.notification-btn:focus-visible,
+.menu-toggle:focus-visible,
+.close-sidebar:focus-visible,
+.menu-link:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .notification-dot {
@@ -286,7 +313,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--gradient-primary);
-  color: #ffffff;
+  color: var(--text-on-accent);
   font-weight: 700;
 }
 
@@ -317,9 +344,19 @@
   height: 40px;
   border: 1px solid var(--border-color);
   border-radius: 9px;
-  background: #ffffff;
+  background: var(--bg-input);
   color: var(--primary);
   font-size: 21px;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.menu-toggle:hover {
+  background: var(--hover-background);
 }
 
 /* Page Content */

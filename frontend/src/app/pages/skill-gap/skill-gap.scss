@@ -28,7 +28,7 @@
 }
 
 .analysis-card {
-  background: #fff;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 30px;
@@ -85,11 +85,20 @@
     padding: 12px 14px;
     font-size: 13px;
     color: var(--text-primary);
-    background-color: #fff;
+    background-color: var(--bg-input);
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
 
     &:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(108, 60, 233, 0.1);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    &::placeholder {
+      color: var(--text-muted);
     }
   }
 
@@ -107,6 +116,7 @@
   border: none;
   border-radius: 10px;
   background: var(--gradient-primary);
+  color: var(--text-on-accent);
   font-weight: 600;
   font-size: 14px;
   box-shadow: var(--shadow-purple);
@@ -118,10 +128,25 @@
     transform: translateY(-1px);
   }
 
+  .skill-gap-page .alert {
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+  }
+
+  .skill-gap-page .alert i {
+    color: var(--primary);
+  }
+
   &:disabled {
     opacity: 0.7;
     cursor: not-allowed;
   }
+}
+
+.analyze-btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* AI Results */
@@ -155,7 +180,7 @@
 }
 
 .result-card {
-  background: #fff;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 15px;
   padding: 24px;
@@ -206,18 +231,18 @@
 }
 
 .current-tag {
-  color: #5130b5;
-  background: #f1edff;
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .required-tag {
-  color: #5b4b78;
-  background: #f4f1f9;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
 }
 
 .matched-tag {
-  color: #167044;
-  background: #e9f8ef;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
 }
 
 .gap-item,
@@ -272,23 +297,23 @@
 }
 
 .priority-high {
-  color: #b42318;
-  background: #fef0ef;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
 }
 
 .priority-medium {
-  color: #9a6700;
-  background: #fff6dc;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
 }
 
 .priority-low {
-  color: #167044;
-  background: #e9f8ef;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
 }
 
 .duration-badge {
-  color: #5b36bd;
-  background: #f1edff;
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .roadmap {
@@ -312,7 +337,7 @@
     top: 38px;
     bottom: 0;
     width: 2px;
-    background: #e5ddff;
+    background: var(--border-color);
   }
 }
 
@@ -357,7 +382,7 @@
 .expected-outcome {
   padding: 12px 14px;
   border-radius: 9px;
-  background: #f7f5ff;
+  background: var(--bg-secondary);
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.6;
@@ -368,8 +393,8 @@
 }
 
 .readiness-card {
-  border-color: #ded4ff;
-  background: linear-gradient(135deg, #fff 0%, #f8f5ff 100%);
+  border-color: var(--border-color);
+  background: var(--bg-card);
 
   > p {
     color: var(--text-secondary);
@@ -394,7 +419,7 @@
 
 .info-card {
   height: 100%;
-  background: #fff;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 13px;
   padding: 22px;

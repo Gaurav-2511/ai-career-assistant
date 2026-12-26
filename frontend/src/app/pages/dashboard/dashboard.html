@@ -210,7 +210,7 @@
 
     <div class="tools-grid">
       @for (tool of aiTools; track tool.title) {
-        <div class="tool-card">
+        <a class="tool-card" [routerLink]="tool.route">
           <div class="tool-icon" [ngClass]="tool.color">
             <i class="bi" [ngClass]="tool.icon"></i>
           </div>
@@ -219,11 +219,11 @@
 
           <p>{{ tool.description }}</p>
 
-          <button class="tool-action">
+          <span class="tool-action">
             {{ tool.label }}
             <i class="bi bi-arrow-right"></i>
-          </button>
-        </div>
+          </span>
+        </a>
       }
     </div>
   </section>

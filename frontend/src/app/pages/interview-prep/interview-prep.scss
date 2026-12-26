@@ -36,7 +36,7 @@
 .evaluation-card,
 .improved-answer-card,
 .feedback-card {
-  background: #fff;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 16px;
   box-shadow: var(--shadow-sm);
@@ -98,11 +98,20 @@
     padding: 12px 14px;
     font-size: 13px;
     color: var(--text-primary);
-    background-color: #fff;
+    background-color: var(--bg-input);
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
 
     &:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(108, 60, 233, 0.1);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    &::placeholder {
+      color: var(--text-muted);
     }
   }
 }
@@ -113,7 +122,7 @@
   border: none;
   border-radius: 10px;
   background: var(--gradient-primary);
-  color: #fff;
+  color: var(--text-on-accent);
   font-weight: 600;
   font-size: 14px;
   box-shadow: var(--shadow-purple);
@@ -121,7 +130,17 @@
 
   &:hover:not(:disabled) {
     transform: translateY(-1px);
-    color: #fff;
+    color: var(--text-on-accent);
+  }
+
+  .interview-page .alert {
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+  }
+
+  .interview-page .alert i {
+    color: var(--primary);
   }
 
   &:disabled {
@@ -139,6 +158,13 @@
   width: 100%;
   padding: 13px;
   margin-top: 18px;
+}
+
+.start-btn:focus-visible,
+.evaluate-btn:focus-visible,
+.question-nav-item:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 // Section Headings
@@ -215,7 +241,7 @@
   margin-bottom: 7px;
   border: 1px solid transparent;
   border-radius: 9px;
-  background: #fff;
+  background: var(--bg-input);
   text-align: left;
   transition: all 0.2s ease;
 
@@ -225,7 +251,7 @@
     display: grid;
     place-items: center;
     border-radius: 8px;
-    background: #f2f0f8;
+    background: var(--bg-secondary);
     color: var(--text-secondary);
     font-size: 12px;
     font-weight: 700;
@@ -257,16 +283,16 @@
   }
 
   &:hover {
-    background: var(--primary-soft);
+    background: var(--hover-background);
   }
 
   &.active {
     background: var(--primary-soft);
-    border-color: rgba(108, 60, 233, 0.2);
+    border-color: var(--primary);
 
     > span {
       background: var(--primary);
-      color: #fff;
+      color: var(--text-on-accent);
     }
 
     strong,
@@ -315,8 +341,8 @@
 .guidance-box {
   padding: 17px;
   border-radius: 11px;
-  background: #f8f6ff;
-  border: 1px solid #e9e2ff;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
   margin-bottom: 22px;
 
   h6 {
@@ -365,7 +391,7 @@
     margin-bottom: 10px;
 
     i {
-      color: #16a34a;
+      color: var(--text-secondary);
       margin-top: 2px;
       flex-shrink: 0;
     }
@@ -394,10 +420,20 @@
   line-height: 1.7;
   resize: vertical;
   color: var(--text-primary);
+  background: var(--bg-input);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(108, 60, 233, 0.1);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  &::placeholder {
+    color: var(--text-muted);
   }
 }
 
@@ -406,8 +442,8 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  background: linear-gradient(120deg, #f5f0ff, #fff);
-  border: 1px solid #e6dcff;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 25px;
   margin-bottom: 20px;
@@ -419,7 +455,7 @@
   display: grid;
   place-items: center;
   border-radius: 16px;
-  background: #e9ddff;
+  background: var(--primary-soft);
   color: var(--primary);
   font-size: 28px;
   flex-shrink: 0;
@@ -449,8 +485,8 @@
 
   .score-label {
     display: inline-block;
-    color: #15803d;
-    background: #dcfce7;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
     padding: 5px 10px;
     border-radius: 6px;
     font-size: 11px;
@@ -526,8 +562,8 @@
 }
 
 .improved-answer-card {
-  background: #faf8ff;
-  border-color: #e9e2ff;
+  background: var(--bg-secondary);
+  border-color: var(--border-color);
 }
 
 // Features Section
@@ -544,7 +580,7 @@
 
 .feature-card {
   height: 100%;
-  background: #fff;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 13px;
   padding: 22px;

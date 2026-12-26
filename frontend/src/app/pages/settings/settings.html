@@ -1,0 +1,244 @@
+<div class="settings-page">
+  <div class="page-header">
+    <div>
+      <h1>Settings</h1>
+      <p>Manage your account preferences and application settings.</p>
+    </div>
+    <span class="settings-badge"> <i class="bi bi-gear"></i> Preferences </span>
+  </div>
+
+  <div class="settings-layout">
+    <!-- Settings Navigation -->
+    <aside class="settings-sidebar">
+      <h6>GENERAL SETTINGS</h6>
+
+      @for (section of settingsSections; track section.id) {
+        <button
+          type="button"
+          class="settings-nav-item"
+          [class.active]="activeSection() === section.id"
+          (click)="setActiveSection(section.id)"
+        >
+          <i class="bi" [class]="section.icon"></i>
+          <span>{{ section.label }}</span>
+          <i class="bi bi-chevron-right nav-arrow"></i>
+        </button>
+      }
+    </aside>
+
+    <!-- Settings Content -->
+    <main class="settings-content">
+      @if (activeSection() === 'profile') {
+        <section class="settings-card">
+          <div class="section-heading">
+            <div>
+              <h2>Profile Information</h2>
+              <p>Manage your personal information.</p>
+            </div>
+            <i class="bi bi-person-circle section-icon"></i>
+          </div>
+
+          @if (isLoading()) {
+            <p class="settings-message">Loading profile...</p>
+          } @else {
+            <div class="profile-avatar">
+              <div class="avatar-circle">
+                {{ name().charAt(0).toUpperCase() || 'G' }}
+              </div>
+              <div>
+                <h3>{{ name() || 'Your Profile' }}</h3>
+                <p>Personal account information</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input
+                  id="fullName"
+                  type="text"
+                  placeholder="Enter your full name"
+                  [value]="name()"
+                  (input)="updateName($any($event.target).value)"
+                  maxlength="100"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="emailAddress">Email Address</label>
+                <input
+                  id="emailAddress"
+                  type="email"
+                  placeholder="Enter your email"
+                  [value]="email()"
+                  (input)="updateEmail($any($event.target).value)"
+                  maxlength="150"
+                />
+              </div>
+            </div>
+
+            @if (successMessage()) {
+              <p class="settings-message success-message">
+                <i class="bi bi-check-circle"></i>
+                {{ successMessage() }}
+              </p>
+            }
+
+            @if (errorMessage()) {
+              <p class="settings-message error-message">
+                <i class="bi bi-exclamation-circle"></i>
+                {{ errorMessage() }}
+              </p>
+            }
+
+            <div class="settings-actions">
+              <button
+                class="save-btn"
+                type="button"
+                [disabled]="isSaving()"
+                (click)="saveProfile()"
+              >
+                @if (isSaving()) {
+                  <span>Saving...</span>
+                } @else {
+                  <i class="bi bi-check2"></i>
+                  Save Changes
+                }
+              </button>
+            </div>
+          }
+        </section>
+      }
+
+      @if (activeSection() === 'security') {
+        <section class="settings-card">
+          <div class="section-heading">
+            <div>
+              <h2>Account & Security</h2>
+              <p>Manage your account security.</p>
+            </div>
+            <i class="bi bi-shield-lock section-icon"></i>
+          </div>
+
+          <div class="info-row">
+            <div>
+              <h3>Password</h3>
+              <p>Update your account password.</p>
+            </div>
+            <span class="coming-soon">Coming soon</span>
+          </div>
+        </section>
+      }
+
+      @if (activeSection() === 'appearance') {
+        <section class="settings-card">
+          <div class="section-heading">
+            <div>
+              <h2>Appearance</h2>
+              <p>Customize how your application looks.</p>
+            </div>
+            <i class="bi bi-palette section-icon"></i>
+          </div>
+
+          <!-- Theme Selection -->
+          <div class="appearance-group">
+            <h3>Application Theme</h3>
+            <p>Choose your preferred application theme.</p>
+
+            <div class="theme-options">
+              @for (option of themeOptions; track option.id) {
+                <button
+                  type="button"
+                  class="theme-option"
+                  [class.selected]="theme() === option.id"
+                  (click)="setTheme($any(option.id))"
+                >
+                  <i class="bi" [class]="option.icon"></i>
+                  <span>{{ option.label }}</span>
+
+                  @if (theme() === option.id) {
+                    <i class="bi bi-check-circle-fill selected-check"></i>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Accent Color Selection -->
+          <div class="appearance-group">
+            <h3>Accent Color</h3>
+            <p>Select your preferred primary color.</p>
+
+            <div class="accent-options">
+              @for (option of accentColorOptions; track option.id) {
+                <button
+                  type="button"
+                  class="accent-option"
+                  [class.selected]="accentColor() === option.id"
+                  (click)="setAccentColor($any(option.id))"
+                  [attr.aria-label]="option.label"
+                  [attr.title]="option.label"
+                >
+                  <span class="accent-color-circle" [style.background]="option.color"></span>
+
+                  <span>{{ option.label }}</span>
+
+                  @if (accentColor() === option.id) {
+                    <i class="bi bi-check-circle-fill selected-check"></i>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (appearanceSuccessMessage()) {
+            <p class="settings-message success-message">
+              <i class="bi bi-check-circle"></i>
+              {{ appearanceSuccessMessage() }}
+            </p>
+          }
+        </section>
+      }
+
+      @if (activeSection() === 'ai') {
+        <section class="settings-card">
+          <div class="section-heading">
+            <div>
+              <h2>AI Preferences</h2>
+              <p>Customize your career assistance preferences.</p>
+            </div>
+            <i class="bi bi-robot section-icon"></i>
+          </div>
+
+          <div class="info-row">
+            <div>
+              <h3>Default Target Role</h3>
+              <p>Your preferred career role for AI analysis.</p>
+            </div>
+            <span class="coming-soon">Coming soon</span>
+          </div>
+        </section>
+      }
+
+      @if (activeSection() === 'notifications') {
+        <section class="settings-card">
+          <div class="section-heading">
+            <div>
+              <h2>Notifications</h2>
+              <p>Manage your application notifications.</p>
+            </div>
+            <i class="bi bi-bell section-icon"></i>
+          </div>
+
+          <div class="info-row">
+            <div>
+              <h3>Notification Preferences</h3>
+              <p>Notification controls will be available here.</p>
+            </div>
+            <span class="coming-soon">Coming soon</span>
+          </div>
+        </section>
+      }
+    </main>
+  </div>
+</div>
